@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MQ — Smart Fleet Financing System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0F0F10;--s1:#1A1A1D;--s2:#222227;--s3:#2C2C32;
+  --gold:#D4AF37;--gold2:#F0D060;--gold3:#A88C20;
+  --gold-bg:rgba(212,175,55,0.08);--gold-bdr:rgba(212,175,55,0.22);
+  --gold-glow:0 0 28px rgba(212,175,55,0.18);
+  --green:#3ECF8E;--green-bg:rgba(62,207,142,0.09);
+  --red:#E05C5C;--red-bg:rgba(224,92,92,0.09);
+  --orange:#E0893A;--orange-bg:rgba(224,137,58,0.09);
+  --blue:#4A9EDB;--blue-bg:rgba(74,158,219,0.09);
+  --w:#FFFFFF;--g1:#A0A0AA;--g2:#68686F;--g3:#36363C;
+  --border:rgba(255,255,255,0.055);--border2:rgba(255,255,255,0.10);
+  --r:12px;--r2:8px;--shadow:0 2px 16px rgba(0,0,0,0.35);--shadow2:0 6px 32px rgba(0,0,0,0.5);
+  --f:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--w);font-family:var(--f);font-size:14px;line-height:1.5;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--g3);border-radius:4px;}
+.app{display:flex;height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:232px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;}
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border);}
+.mq-logo{font-size:28px;font-weight:900;letter-spacing:-1.5px;background:linear-gradient(135deg,#D4AF37 0%,#F0D060 50%,#B8920A 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.mq-tag{font-size:9.5px;font-weight:500;color:var(--g2);letter-spacing:1.8px;text-transform:uppercase;margin-top:4px;}
+.sb-user{margin:12px 10px;padding:10px 12px;background:var(--s2);border-radius:var(--r2);border:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-av{width:30px;height:30px;border-radius:50%;background:var(--gold-bg);border:1px solid var(--gold-bdr);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gold);flex-shrink:0;}
+.sb-uname{font-size:12px;font-weight:600;}
+.sb-urole{font-size:10px;color:var(--g2);}
+.sb-rbadge{margin-left:auto;font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-bdr);}
+.sb-nav{padding:8px 10px;flex:1;}
+.nav-grp{font-size:9.5px;font-weight:600;color:var(--g2);letter-spacing:2px;text-transform:uppercase;padding:0 10px;margin:16px 0 5px;}
+.nav-grp:first-child{margin-top:4px;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r2);cursor:pointer;font-size:13px;font-weight:500;color:var(--g1);transition:all 0.15s;margin-bottom:1px;position:relative;}
+.ni:hover{background:var(--s2);color:var(--w);}
+.ni.on{background:var(--gold-bg);color:var(--gold);font-weight:600;}
+.ni.on::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2.5px;background:var(--gold);border-radius:0 2px 2px 0;}
+.ni-ico{width:16px;height:16px;flex-shrink:0;}
+.nbadge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:9px;}
+.sb-bottom{padding:12px 10px;border-top:1px solid var(--border);}
+.sb-profit{padding:12px 14px;background:var(--s2);border-radius:var(--r2);border:1px solid var(--border);}
+.sb-pl{font-size:10px;color:var(--g2);font-weight:500;margin-bottom:3px;}
+.sb-pv{font-size:18px;font-weight:800;color:var(--green);}
+.sb-ps{font-size:10px;color:var(--g2);margin-top:2px;display:flex;align-items:center;gap:5px;}
+.ldot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:56px;flex-shrink:0;background:rgba(15,15,16,0.94);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;backdrop-filter:blur(12px);z-index:50;}
+.content{flex:1;overflow-y:auto;padding:24px;}
+.tb-l{display:flex;align-items:center;gap:14px;}
+.tb-mq{font-size:16px;font-weight:900;letter-spacing:-0.5px;background:linear-gradient(135deg,#D4AF37,#F0D060);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tb-sep{width:1px;height:22px;background:var(--border2);}
+.tb-title{font-size:15px;font-weight:700;}
+.tb-sub{font-size:11px;color:var(--g2);}
+.tb-r{display:flex;align-items:center;gap:8px;}
+.srch{display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--border2);border-radius:var(--r2);padding:7px 11px;width:210px;}
+.srch input{background:none;border:none;outline:none;color:var(--w);font-size:13px;font-family:var(--f);width:100%;}
+.srch input::placeholder{color:var(--g2);}
+.notbtn{width:34px;height:34px;border-radius:var(--r2);background:var(--s1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:border-color 0.15s;}
+.notbtn:hover{border-color:var(--border2);}
+.ndot{position:absolute;top:7px;right:7px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid var(--bg);}
+
+/* BUTTONS */
+.btn{font-family:var(--f);font-weight:600;font-size:13px;padding:8px 16px;border-radius:var(--r2);border:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all 0.15s;white-space:nowrap;}
+.btn-gold{background:var(--gold);color:#000;}
+.btn-gold:hover{background:var(--gold2);box-shadow:var(--gold-glow);}
+.btn-ghost{background:transparent;color:var(--g1);border:1px solid var(--border2);}
+.btn-ghost:hover{color:var(--w);border-color:var(--g2);}
+.btn-green{background:var(--green-bg);color:var(--green);border:1px solid rgba(62,207,142,0.2);}
+.btn-green:hover{background:rgba(62,207,142,0.15);}
+.btn-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(224,92,92,0.2);}
+.btn-red:hover{background:rgba(224,92,92,0.15);}
+.btn-orange{background:var(--orange-bg);color:var(--orange);border:1px solid rgba(224,137,58,0.2);}
+.btn-blue{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(74,158,219,0.2);}
+.btn-sm{padding:6px 13px;font-size:12px;}
+.btn-xs{padding:4px 9px;font-size:11px;}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.card-hd{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid var(--border);}
+.card-title{font-size:14px;font-weight:700;}
+.card-sub{font-size:11px;color:var(--g2);margin-top:1px;}
+.card-body{padding:16px 18px;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px;}
+.kpi{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:17px;position:relative;overflow:hidden;transition:border-color 0.2s,transform 0.15s;}
+.kpi:hover{border-color:var(--border2);transform:translateY(-1px);}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi.kg::after{background:linear-gradient(90deg,var(--gold),var(--gold2));}
+.kpi.kgr::after{background:var(--green);}
+.kpi.kr::after{background:var(--red);}
+.kpi.kb::after{background:var(--blue);}
+.kpi-lbl{font-size:11px;font-weight:600;color:var(--g1);margin-bottom:9px;}
+.kpi-val{font-size:28px;font-weight:800;line-height:1;margin-bottom:4px;}
+.kpi.kg .kpi-val{color:var(--gold);}
+.kpi.kgr .kpi-val{color:var(--green);}
+.kpi.kr .kpi-val{color:var(--red);}
+.kpi.kb .kpi-val{color:var(--blue);}
+.kpi-meta{font-size:11px;color:var(--g2);}
+.kpi-meta.up{color:var(--green);}
+.kpi-meta.dn{color:var(--red);}
+
+/* LAYOUTS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:14px;}
+.mb{margin-bottom:14px;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:11px;font-weight:600;color:var(--g2);letter-spacing:0.8px;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tbody tr{transition:background 0.1s;}
+.tbl tbody tr:hover td{background:rgba(255,255,255,0.016);}
+.ts{overflow-x:auto;}
+tr.rr td{background:rgba(224,92,92,0.03);}
+tr.rr td:first-child{border-left:2px solid var(--red);}
+tr.ro td{background:rgba(224,137,58,0.03);}
+tr.ro td:first-child{border-left:2px solid var(--orange);}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 7px;border-radius:5px;}
+.bg{background:var(--green-bg);color:var(--green);border:1px solid rgba(62,207,142,0.18);}
+.br{background:var(--red-bg);color:var(--red);border:1px solid rgba(224,92,92,0.18);}
+.bo{background:var(--orange-bg);color:var(--orange);border:1px solid rgba(224,137,58,0.18);}
+.bb{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(74,158,219,0.18);}
+.bgo{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-bdr);}
+.bgr{background:rgba(160,160,170,0.08);color:var(--g1);border:1px solid var(--border2);}
+.bdot{width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;}
+
+/* SCORE */
+.sc-row{display:flex;align-items:center;gap:8px;}
+.sc-track{flex:1;height:3px;background:var(--g3);border-radius:2px;overflow:hidden;}
+.sc-fill{height:100%;border-radius:2px;transition:width 0.5s;}
+
+/* ALERT */
+.alert{display:flex;gap:11px;padding:11px 13px;border-radius:var(--r2);margin-bottom:9px;border-left:3px solid;}
+.alert:last-child{margin-bottom:0;}
+.al-r{background:var(--red-bg);border-color:var(--red);}
+.al-g{background:var(--gold-bg);border-color:var(--gold);}
+.al-gr{background:var(--green-bg);border-color:var(--green);}
+.al-b{background:var(--blue-bg);border-color:var(--blue);}
+.al-ico{font-size:15px;flex-shrink:0;margin-top:1px;}
+.al-title{font-size:12px;font-weight:700;margin-bottom:2px;}
+.al-body{font-size:11.5px;color:var(--g1);}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;}
+.overlay.on{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--border2);border-radius:16px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;animation:mIn 0.2s ease;}
+@keyframes mIn{from{transform:scale(0.96) translateY(8px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+.m-hd{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;border-bottom:1px solid var(--border);}
+.m-title{font-size:15px;font-weight:700;}
+.m-close{background:none;border:none;color:var(--g2);font-size:18px;cursor:pointer;border-radius:5px;transition:color 0.15s;line-height:1;}
+.m-close:hover{color:var(--w);}
+.m-body{padding:20px 22px;}
+.m-ft{padding:13px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+
+/* FORMS */
+.fg{margin-bottom:13px;}
+.fl{display:block;font-size:11px;font-weight:600;color:var(--g1);letter-spacing:0.4px;margin-bottom:5px;}
+.fi{width:100%;background:var(--s2);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 12px;color:var(--w);font-family:var(--f);font-size:13px;outline:none;transition:border-color 0.15s;}
+.fi:focus{border-color:rgba(212,175,55,0.4);}
+.fi::placeholder{color:var(--g2);}
+select.fi{cursor:pointer;}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+
+/* TOASTS */
+.toast-area{position:fixed;bottom:20px;right:20px;z-index:300;display:flex;flex-direction:column;gap:7px;}
+.toast{background:var(--s2);border:1px solid var(--border2);border-radius:9px;padding:10px 14px;min-width:240px;display:flex;align-items:center;gap:9px;font-size:13px;box-shadow:var(--shadow2);animation:tIn 0.22s ease;}
+.toast.out{animation:tOut 0.22s ease forwards;}
+@keyframes tIn{from{transform:translateX(28px);opacity:0;}to{transform:none;opacity:1;}}
+@keyframes tOut{to{transform:translateX(28px);opacity:0;}}
+.tdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--s2);border-radius:var(--r2);padding:3px;margin-bottom:14px;}
+.tab{flex:1;text-align:center;padding:7px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.13s;color:var(--g1);}
+.tab.on{background:var(--s3);color:var(--w);font-weight:600;}
+
+/* DUE LIST */
+.due-item{display:flex;align-items:center;gap:11px;padding:10px 14px;border-bottom:1px solid var(--border);transition:background 0.1s;}
+.due-item:last-child{border-bottom:none;}
+.due-item:hover{background:rgba(255,255,255,0.016);}
+.due-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.due-info{flex:1;min-width:0;}
+.due-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.due-meta{font-size:11px;color:var(--g2);margin-top:1px;}
+.due-amt{font-size:14px;font-weight:700;color:var(--gold);margin-right:8px;white-space:nowrap;}
+
+/* RANK */
+.rank-item{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--border);}
+.rank-item:last-child{border-bottom:none;}
+.rn{width:20px;font-size:12px;font-weight:700;color:var(--g2);text-align:center;flex-shrink:0;}
+.rn.t3{color:var(--gold);}
+.rank-info{flex:1;min-width:0;}
+.rank-name{font-size:13px;font-weight:600;}
+.rank-meta{font-size:11px;color:var(--g2);margin-top:1px;}
+
+/* BAR CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:90px;}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{width:100%;border-radius:3px 3px 0 0;min-height:3px;}
+.bl{font-size:9px;color:var(--g2);}
+
+/* INVENTORY */
+.moto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:11px;}
+.moto-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r2);padding:14px;transition:border-color 0.15s;}
+.moto-card:hover{border-color:var(--border2);}
+
+/* LOG */
+.log-item{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid var(--border);}
+.log-item:last-child{border-bottom:none;}
+.logdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+
+/* NOTIF PANEL */
+.npanel{position:absolute;top:44px;right:0;width:290px;background:var(--s1);border:1px solid var(--border2);border-radius:var(--r);box-shadow:var(--shadow2);z-index:100;display:none;}
+.npanel.on{display:block;}
+.np-hd{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;}
+.n-item{display:flex;gap:9px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s;}
+.n-item:last-child{border-bottom:none;}
+.n-item:hover{background:var(--s2);}
+.n-ico{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.n-txt{font-size:12px;color:var(--g1);}
+.n-t{font-size:10px;color:var(--g2);margin-top:2px;}
+
+/* MISC */
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.sum-row:last-child{border-bottom:none;}
+.sum-lbl{color:var(--g1);}
+.sum-val{font-weight:700;}
+.divider{height:1px;background:var(--border);margin:13px 0;}
+.empty{padding:28px;text-align:center;color:var(--g2);font-size:13px;}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.st{font-size:15px;font-weight:700;}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.pm-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px;}
+.pmc{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--s2);color:var(--g1);transition:all 0.13s;}
+.pmc.on{background:var(--gold-bg);color:var(--gold);border-color:var(--gold-bdr);}
+.page{display:none;}
+.page.on{display:block;}
+.rel{position:relative;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="mq-logo">MQ</div>
+    <div class="mq-tag">Smart Fleet Financing</div>
+  </div>
+  <div class="sb-user">
+    <div class="sb-av">AD</div>
+    <div><div class="sb-uname">Admin User</div><div class="sb-urole">Administrator</div></div>
+    <div class="sb-rbadge">Admin</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-grp">Main</div>
+    <div class="ni on" onclick="go('dashboard',this)">
+      <svg class="ni-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </div>
+    <div class="ni" onclick="go('clients',this)">
+      <svg class="ni-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="6" r="3"/><path d="M2 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="15" cy="6" r="2.5"/><path d="M18 15c0-2.2-1.8-4-4-4"/></svg>
+      Clients
+      <span class="nbadge" id="nb-ov">2</span>
+    </div>
+    <div class="ni" onclick="go('inventory',this)">
+      <svg class="ni-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h14M5 8V5l2-2h6l2 2v3M3 8v8a1 1 0 001 1h12a1 1 0 001-1V8"/><circle cx="7.5" cy="13" r="1.5"/><circle cx="12.5" cy="13" r="1.5"/></svg>
+      Inventory
+    </div>
+    <div class="ni" onclick="go('bookings',this)">
+      <svg class="ni-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M3 9h14M8 4V2M12 4V2"/></svg>
+      Bookings
+    </div>
+    <div class="nav-grp">Finance</div>
+    <div class="ni" onclick="go('finance',this)">
+      <svg class="ni-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 14l4-5 4 3 4-6"/></svg>
+      Finance
+    </div>
+    <div class="ni" onclick="go('reports',this)">
+      <svg class="ni-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 15l4-4 3 3 5-6"/><rect x="2" y="2" width="16" height="16" rx="2"/></svg>
+      Reports
+    </div>
+    <div class="ni" onclick="go('maintenance',this)">
+      <svg class="ni-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 3.5L16 5l-9 9-1.5-1.5zM3 17l1.5-4.5"/><path d="M16.5 3.5a3 3 0 00-4-4L14 2l2 2z"/></svg>
+      Maintenance
+    </div>
+    <div class="nav-grp">System</div>
+    <div class="ni" onclick="go('activity',this)">
+      <svg class="ni-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 3"/></svg>
+      Activity Log
+    </div>
+    <div class="ni" onclick="go('settings',this)">
+      <svg class="ni-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></svg>
+      Settings
+    </div>
+  </nav>
+  <div class="sb-bottom">
+    <div class="sb-profit">
+      <div class="sb-pl">MQ · Net Profit (MTD)</div>
+      <div class="sb-pv" id="sb-profit">$0</div>
+      <div class="sb-ps"><span class="ldot"></span>MQ Live Tracking</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-l">
+      <div class="tb-mq">MQ</div>
+      <div class="tb-sep"></div>
+      <div><div class="tb-title" id="tb-title">Dashboard</div><div class="tb-sub" id="tb-sub">Real-time financial overview</div></div>
+    </div>
+    <div class="tb-r">
+      <div class="srch"><svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="#68686F" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M15 15l3 3"/></svg><input id="srch-inp" placeholder="Search clients, motorcycles..." oninput="gsearch(this.value)"></div>
+      <div class="rel">
+        <div class="notbtn" onclick="toggleNotif()"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2a6 6 0 016 6v4l2 2H2l2-2V8a6 6 0 016-6z"/><path d="M8 16a2 2 0 004 0"/></svg><div class="ndot"></div></div>
+        <div class="npanel" id="np"><div class="np-hd"><span>Notifications</span><span style="font-size:11px;color:var(--g2);" id="nc">0</span></div><div id="nlist"></div></div>
+      </div>
+      <button class="btn btn-gold btn-sm" onclick="openM('add-client')">+ New Contract</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="pg-dashboard" class="page on">
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="g3">
+        <div class="card">
+          <div class="card-hd"><div><div class="card-title">Payments Due</div><div class="card-sub" id="due-sub">0 pending</div></div><span class="badge bgo" id="due-total">$0</span></div>
+          <div id="due-list"></div>
+        </div>
+        <div class="card"><div class="card-hd"><div class="card-title">Alerts</div></div><div class="card-body" id="alerts-area"></div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd"><div><div class="card-title">Weekly Revenue Comparison</div><div class="card-sub">Current (gold) vs previous weeks</div></div></div>
+          <div class="card-body">
+            <div style="display:flex;gap:10px;margin-bottom:10px;">
+              <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--g1);"><span style="width:10px;height:3px;background:var(--gold);border-radius:2px;display:inline-block;"></span>This week</span>
+              <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--g1);"><span style="width:10px;height:3px;background:var(--g3);border-radius:2px;display:inline-block;"></span>Last week</span>
+              <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--g1);"><span style="width:10px;height:3px;background:var(--s3);border-radius:2px;display:inline-block;"></span>2 weeks ago</span>
+            </div>
+            <div id="wk-chart" class="bar-chart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Client Rankings</div></div>
+          <div style="padding:0 14px;">
+            <div class="tabs" style="margin-top:11px;"><div class="tab on" onclick="switchRank('best',this)">Best 5</div><div class="tab" onclick="switchRank('worst',this)">Worst 5</div></div>
+            <div id="rank-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card mb">
+        <div class="card-hd"><div class="card-title">Overdue Accounts</div><span class="badge br" id="ov-badge">0</span></div>
+        <div class="ts"><table class="tbl"><thead><tr><th>Client</th><th>Motorcycle</th><th>Last Payment</th><th>Days Late</th><th>Balance</th><th>Penalty</th><th>Action</th></tr></thead><tbody id="ov-tbody"></tbody></table></div>
+      </div>
+
+      <!-- BUSINESS INSIGHTS -->
+      <div class="card mb" id="insights-section">
+        <div class="card-hd">
+          <div><div class="card-title">Business Insights</div><div class="card-sub">Auto-generated from live data</div></div>
+          <span class="badge bgo" id="insights-date"></span>
+        </div>
+        <div class="card-body">
+          <!-- Predictions row -->
+          <div class="g2" style="margin-bottom:14px;" id="insights-predictions"></div>
+          <!-- Warnings -->
+          <div id="insights-warnings" style="margin-bottom:14px;"></div>
+          <!-- Top / Worst clients + moto highlights -->
+          <div class="g2">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--g2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Top 10 Clients</div>
+              <div id="insights-top10"></div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--g2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Worst 10 Clients</div>
+              <div id="insights-worst10"></div>
+            </div>
+          </div>
+          <div class="g2" style="margin-top:14px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--g2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Risky Clients</div>
+              <div id="insights-risky"></div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--g2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Motorcycle Highlights</div>
+              <div id="insights-motos"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASH FLOW -->
+    <div class="card mb" id="cashflow-card">
+      <div class="card-hd">
+        <div><div class="card-title">Cash Flow</div><div class="card-sub">Monthly expected vs actual income</div></div>
+        <span id="cashflow-badge"></span>
+      </div>
+      <div class="card-body">
+        <div class="g2" style="margin-bottom:0;" id="cashflow-body"></div>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div id="pg-clients" class="page">
+      <div class="sh"><div><div class="st">All Clients</div><div style="font-size:12px;color:var(--g2);margin-top:2px;" id="cl-count">0 contracts</div></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select class="fi" style="width:155px;" onchange="filterCl(this.value)" id="cl-filter"><option value="all">All Status</option><option value="active">Active</option><option value="overdue">Overdue</option><option value="paused">Paused</option><option value="paid">Paid</option></select>
+          <button class="btn btn-gold btn-sm" onclick="openM('add-client')">+ Add Client</button>
+        </div>
+      </div>
+      <div class="card"><div class="ts"><table class="tbl"><thead><tr><th>Client</th><th>ID Number</th><th>Motorcycle</th><th>Rate</th><th>Balance</th><th>Status</th><th>Score</th><th>Pause Used</th><th>Pay Method</th><th>Actions</th></tr></thead><tbody id="cl-tbody"></tbody></table></div></div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div id="pg-inventory" class="page">
+      <div class="sh"><div class="st">Fleet Inventory</div><button class="btn btn-gold btn-sm" onclick="openM('add-moto')">+ Add Motorcycle</button></div>
+      <div class="kpi-grid" id="inv-kpi"></div>
+      <div class="card mb"><div class="card-hd"><div class="card-title">Motorcycles</div></div><div class="card-body"><div class="moto-grid" id="moto-grid"></div></div></div>
+      <div class="card"><div class="card-hd"><div class="card-title">Spare Parts Log</div><button class="btn btn-ghost btn-sm" onclick="openM('add-part')">+ Log Part</button></div><div class="ts"><table class="tbl"><thead><tr><th>Part</th><th>Motorcycle</th><th>Cost</th><th>Date</th><th>Supplier</th></tr></thead><tbody id="parts-tbody"></tbody></table></div></div>
+      <div class="card" style="margin-top:14px;"><div class="card-hd"><div><div class="card-title">Motorcycle Profit Overview</div><div class="card-sub">Income via client payments · sorted highest → lowest profit</div></div></div><div class="ts"><table class="tbl"><thead><tr><th>Motorcycle</th><th>Plate</th><th>Client</th><th>Income</th><th>Late Fees</th><th>Expenses</th><th>Net Profit</th><th>Rating</th></tr></thead><tbody id="moto-profit-tbody"></tbody></table></div></div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div id="pg-bookings" class="page">
+      <div class="sh"><div class="st">Bookings & Reservations</div><button class="btn btn-gold btn-sm" onclick="openBookingModal()">+ New Booking</button></div>
+      <div class="card"><div class="ts"><table class="tbl"><thead><tr><th>ID</th><th>Client</th><th>Motorcycle</th><th>Start</th><th>Duration</th><th>Amount</th><th>Status</th></tr></thead><tbody id="bk-tbody"></tbody></table></div></div>
+    </div>
+
+    <!-- FINANCE -->
+    <div id="pg-finance" class="page">
+      <div class="kpi-grid" id="fin-kpi"></div>
+      <div class="g2">
+        <div class="card"><div class="card-hd"><div class="card-title">Financial Summary</div></div><div class="card-body" id="fin-sum"></div></div>
+        <div class="card"><div class="card-hd"><div class="card-title">Payment Methods</div></div><div class="card-body" id="fin-pm"></div></div>
+      </div>
+      <div class="card mb"><div class="card-hd"><div class="card-title">Payment History</div><button class="btn btn-ghost btn-sm" onclick="exportRpt()">↓ Export</button></div><div class="ts"><table class="tbl"><thead><tr><th>Date</th><th>Client</th><th>Type</th><th>Method</th><th>Amount</th><th>Note</th><th>Balance After</th></tr></thead><tbody id="pay-tbody"></tbody></table></div></div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="pg-reports" class="page">
+      <div style="display:flex;gap:8px;margin-bottom:16px;align-items:center;">
+        <button class="btn btn-ghost btn-sm" id="rp-w" onclick="setPeriod('week',this)" style="background:var(--s2);color:var(--w);">This Week</button>
+        <button class="btn btn-ghost btn-sm" id="rp-m" onclick="setPeriod('month',this)">This Month</button>
+        <button class="btn btn-ghost btn-sm" id="rp-a" onclick="setPeriod('all',this)">All Time</button>
+        <button class="btn btn-gold btn-sm" style="margin-left:auto;" onclick="exportRpt()">↓ Download MQ Report</button>
+      </div>
+      <div class="kpi-grid" id="rpt-kpi"></div>
+      <div class="g2">
+        <div class="card"><div class="card-hd"><div class="card-title">MQ Financial Summary</div></div><div class="card-body" id="rpt-sum"></div></div>
+        <div class="card"><div class="card-hd"><div class="card-title">Client Performance</div></div><div class="card-body" id="rpt-cl"></div></div>
+      </div>
+      <div class="card"><div class="card-hd"><div class="card-title">Late Payment Analysis</div></div><div class="ts"><table class="tbl"><thead><tr><th>Client</th><th>On-Time</th><th>Late</th><th>Avg Delay</th><th>Penalties</th><th>Score</th></tr></thead><tbody id="rpt-del"></tbody></table></div></div>
+
+      <!-- SEPARATED FINANCIAL REPORTS -->
+      <div class="g2" style="margin-top:14px;">
+        <div class="card"><div class="card-hd"><div><div class="card-title">Financing Summary</div><div class="card-sub">Installments & contract income</div></div></div><div class="card-body" id="rpt-fin-sum"></div></div>
+        <div class="card"><div class="card-hd"><div><div class="card-title">Maintenance Summary</div><div class="card-sub">Workshop income & parts expenses</div></div></div><div class="card-body" id="rpt-maint-sum"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px;"><div class="card-hd"><div><div class="card-title">Motorcycle Profitability</div><div class="card-sub">Best & worst performing units</div></div></div><div class="card-body" id="rpt-moto-sum"></div></div>
+    </div>
+
+    <!-- MAINTENANCE -->
+    <div id="pg-maintenance" class="page">
+      <div class="sh"><div class="st">Maintenance Records</div><button class="btn btn-gold btn-sm" onclick="openM('maintenance')">+ Log Maintenance</button></div>
+      <div class="g4" id="maint-kpi"></div>
+      <div class="card"><div class="ts"><table class="tbl"><thead><tr><th>Date</th><th>Motorcycle</th><th>Description</th><th>Cost</th><th>Assigned To</th><th>Client</th></tr></thead><tbody id="maint-tbody"></tbody></table></div></div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div id="pg-activity" class="page">
+      <div class="sh"><div class="st">Activity Log</div><span style="font-size:12px;color:var(--g2);" id="log-ct">0 events</span></div>
+      <div class="card"><div class="card-body" id="act-log"></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="pg-settings" class="page">
+      <div class="g2">
+        <div class="card"><div class="card-hd"><div class="card-title">Penalty & Fee Config</div></div>
+          <div class="card-body">
+            <div class="fg"><label class="fl">Late Fee Type</label><select class="fi" id="cfg-ft" onchange="saveCfg()"><option value="fixed">Fixed Amount ($)</option><option value="percent">Percentage (%)</option></select></div>
+            <div class="fg"><label class="fl">Late Fee Amount</label><input class="fi" type="number" id="cfg-fa" value="25" onchange="saveCfg()"></div>
+            <div class="fg"><label class="fl">Grace Period (days)</label><input class="fi" type="number" id="cfg-g" value="3" onchange="saveCfg()"></div>
+            <div class="fg"><label class="fl">Max Pause per Instance (weeks)</label><input class="fi" type="number" id="cfg-mp" value="1" onchange="saveCfg()"></div>
+            <div class="fg"><label class="fl">Total Pause Limit (weeks)</label><input class="fi" type="number" id="cfg-tp" value="3" onchange="saveCfg()"></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-hd"><div class="card-title">Cancellation & Scoring</div></div>
+          <div class="card-body">
+            <div class="fg"><label class="fl">Cancellation Fee ($)</label><input class="fi" type="number" id="cfg-cf" value="150" onchange="saveCfg()"></div>
+            <div class="fg"><label class="fl">Default Maintenance Cost ($)</label><input class="fi" type="number" id="cfg-mf" value="80" onchange="saveCfg()"></div>
+            <div class="fg"><label class="fl">Usage Deduction per Day ($)</label><input class="fi" type="number" id="cfg-ur" value="5" onchange="saveCfg()"></div>
+            <div class="fg"><label class="fl">Score Bonus (on-time payment)</label><input class="fi" type="number" id="cfg-bon" value="5" onchange="saveCfg()"></div>
+            <div class="fg"><label class="fl">Score Penalty (late payment)</label><input class="fi" type="number" id="cfg-pen" value="10" onchange="saveCfg()"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><div class="card-hd"><div class="card-title">MQ System Info</div></div>
+        <div class="card-body">
+          <div class="sum-row"><span class="sum-lbl">System</span><span class="sum-val" style="color:var(--gold);">MQ — Smart Fleet Financing System</span></div>
+          <div class="sum-row"><span class="sum-lbl">Version</span><span class="sum-val">v3.0</span></div>
+          <div class="sum-row"><span class="sum-lbl">Last Backup</span><span class="sum-val" style="color:var(--green);" id="last-bk">Never</span></div>
+          <div class="sum-row"><span class="sum-lbl">Total Contracts</span><span class="sum-val" id="cfg-tc">0</span></div>
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <button class="btn btn-green btn-sm" onclick="doBackup()">Backup Now</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportRpt()">↓ Export All Data</button>
+            <button class="btn btn-red btn-sm" onclick="if(confirm('Reset all data to defaults?'))lsClear()">Reset Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="m-add-client"><div class="modal">
+  <div class="m-hd"><div class="m-title">New Contract</div><button class="m-close" onclick="closeM('add-client')">✕</button></div>
+  <div class="m-body">
+    <div class="fr2"><div class="fg"><label class="fl">Full Name</label><input class="fi" id="nc-name" placeholder="Client name"></div><div class="fg"><label class="fl">ID Number</label><input class="fi" id="nc-idnum" placeholder="National ID / Passport"></div></div>
+    <div class="fr2"><div class="fg"><label class="fl">Phone</label><input class="fi" id="nc-phone" placeholder="+966 5XX XXX XXXX"></div><div class="fg"><label class="fl">Motorcycle</label><input class="fi" id="nc-moto" placeholder="e.g. Yamaha YZF-R3 #05"></div></div>
+    <div class="fr2"><div class="fg"><label class="fl">Monthly Rate ($)</label><input class="fi" type="number" id="nc-rate" placeholder="400"></div><div class="fg"><label class="fl">Initial Balance ($)</label><input class="fi" type="number" id="nc-bal" placeholder="= rate if empty"></div></div>
+    <div class="fr2"><div class="fg"><label class="fl">Start Date</label><input class="fi" type="date" id="nc-start"></div></div>
+    <div class="fg"><label class="fl">Preferred Payment Method</label><div class="pm-row" id="nc-pm"><div class="pmc on" onclick="selPM(this,'Cash')">💵 Cash</div><div class="pmc" onclick="selPM(this,'Mobile Money')">📱 Mobile Money</div><div class="pmc" onclick="selPM(this,'Bank Transfer')">🏦 Bank Transfer</div></div></div>
+  </div>
+  <div class="m-ft"><button class="btn btn-ghost" onclick="closeM('add-client')">Cancel</button><button class="btn btn-gold" onclick="addClient()">Create Contract</button></div>
+</div></div>
+
+<div class="overlay" id="m-pay"><div class="modal">
+  <div class="m-hd"><div class="m-title" id="pay-title">Record Payment</div><button class="m-close" onclick="closeM('pay')">✕</button></div>
+  <div class="m-body">
+    <div class="alert al-g" id="pay-inf"><div class="al-ico">◈</div><div><div class="al-title" id="pi-title"></div><div class="al-body" id="pi-body"></div></div></div>
+    <div style="height:10px;"></div>
+    <div class="fr2"><div class="fg"><label class="fl">Amount ($)</label><input class="fi" type="number" id="pay-amt" placeholder="0.00"></div><div class="fg"><label class="fl">Type</label><select class="fi" id="pay-type"><option value="full">Full Payment</option><option value="partial">Partial</option></select></div></div>
+    <div class="fg"><label class="fl">Payment Method</label><div class="pm-row" id="pay-pm"><div class="pmc on" onclick="selPM2(this,'Cash')">💵 Cash</div><div class="pmc" onclick="selPM2(this,'Mobile Money')">📱 Mobile Money</div><div class="pmc" onclick="selPM2(this,'Bank Transfer')">🏦 Bank Transfer</div></div></div>
+    <div class="fg"><label class="fl">Note (optional)</label><input class="fi" id="pay-note" placeholder="Reference, note..."></div>
+  </div>
+  <div class="m-ft"><button class="btn btn-ghost" onclick="closeM('pay')">Cancel</button><button class="btn btn-green" onclick="recordPay()">✓ Record Payment</button></div>
+</div></div>
+
+<div class="overlay" id="m-pause"><div class="modal">
+  <div class="m-hd"><div class="m-title">Pause Contract</div><button class="m-close" onclick="closeM('pause')">✕</button></div>
+  <div class="m-body">
+    <div class="alert al-g" id="ps-inf"><div class="al-ico">⏸</div><div><div class="al-title" id="ps-name"></div><div class="al-body" id="ps-body"></div></div></div>
+    <div style="height:10px;"></div>
+    <div class="fr2"><div class="fg"><label class="fl">Duration (weeks)</label><input class="fi" type="number" id="ps-wks" min="0.5" max="4" step="0.5" value="1"></div><div class="fg"><label class="fl">Reason</label><input class="fi" id="ps-rsn" placeholder="Travel, illness..."></div></div>
+  </div>
+  <div class="m-ft"><button class="btn btn-ghost" onclick="closeM('pause')">Cancel</button><button class="btn btn-orange" onclick="doPause()">⏸ Pause</button></div>
+</div></div>
+
+<div class="overlay" id="m-cancel"><div class="modal">
+  <div class="m-hd"><div class="m-title">Cancel Contract</div><button class="m-close" onclick="closeM('cancel')">✕</button></div>
+  <div class="m-body">
+    <div class="alert al-r"><div class="al-ico">⚠</div><div><div class="al-title">Irreversible</div><div class="al-body">Final settlement calculated automatically.</div></div></div>
+    <div style="height:8px;"></div>
+    <div id="cx-break"></div>
+    <div class="divider"></div>
+    <div class="fr2"><div class="fg"><label class="fl">Maintenance Cost ($)</label><input class="fi" type="number" id="cx-maint"></div><div class="fg"><label class="fl">Assign To</label><select class="fi" id="cx-assign"><option value="client">Charge Client</option><option value="business">Business Absorbs</option></select></div></div>
+  </div>
+  <div class="m-ft"><button class="btn btn-ghost" onclick="closeM('cancel')">Back</button><button class="btn btn-red" onclick="doCancel()">Cancel Contract</button></div>
+</div></div>
+
+<div class="overlay" id="m-replace"><div class="modal">
+  <div class="m-hd"><div class="m-title">Replace Motorcycle</div><button class="m-close" onclick="closeM('replace')">✕</button></div>
+  <div class="m-body">
+    <div class="alert al-b"><div class="al-ico">🏍</div><div><div class="al-title" id="rep-cl"></div><div class="al-body" id="rep-inf"></div></div></div>
+    <div style="height:10px;"></div>
+    <div class="fr2"><div class="fg"><label class="fl">New Motorcycle</label><input class="fi" id="rep-moto" placeholder="e.g. Honda CBR500 #12"></div><div class="fg"><label class="fl">New Rate ($)</label><input class="fi" type="number" id="rep-rate"></div></div>
+  </div>
+  <div class="m-ft"><button class="btn btn-ghost" onclick="closeM('replace')">Cancel</button><button class="btn btn-gold" onclick="doReplace()">🏍 Replace & Transfer</button></div>
+</div></div>
+
+<div class="overlay" id="m-maintenance"><div class="modal">
+  <div class="m-hd"><div class="m-title">Log Maintenance</div><button class="m-close" onclick="closeM('maintenance')">✕</button></div>
+  <div class="m-body">
+    <div class="fr2"><div class="fg"><label class="fl">Motorcycle</label><input class="fi" id="mn-moto" placeholder="Moto ID"></div><div class="fg"><label class="fl">Parts Cost ($)</label><input class="fi" type="number" id="mn-cost" placeholder="0" value="0"></div></div>
+    <div class="fr2"><div class="fg"><label class="fl">Labor / Service Charge ($)</label><input class="fi" type="number" id="mn-labor" placeholder="0" value="0"></div><div class="fg"><label class="fl">Type</label><select class="fi" id="mn-type" onchange="toggleMnType()"><option value="internal">Internal (Client)</option><option value="external">External Customer</option></select></div></div>
+    <div class="fg"><label class="fl">Description</label><input class="fi" id="mn-desc" placeholder="Oil change, tire, brake..."></div>
+    <div class="fr2">
+      <div class="fg" id="mn-cl-wrap"><label class="fl">Client</label><select class="fi" id="mn-cl"></select></div>
+      <div class="fg" id="mn-pm-wrap"><label class="fl">Payment Mode</label><select class="fi" id="mn-paymode"><option value="paid">Paid Now</option><option value="debt">Add to Debt</option></select></div>
+    </div>
+  </div>
+  <div class="m-ft"><button class="btn btn-ghost" onclick="closeM('maintenance')">Cancel</button><button class="btn btn-gold" onclick="doMaintenance()">Log</button></div>
+</div></div>
+
+<div class="overlay" id="m-add-moto"><div class="modal">
+  <div class="m-hd"><div class="m-title">Add Motorcycle</div><button class="m-close" onclick="closeM('add-moto')">✕</button></div>
+  <div class="m-body">
+    <div class="fr2"><div class="fg"><label class="fl">Model / ID</label><input class="fi" id="nm-model" placeholder="Yamaha YZF-R3 #08"></div><div class="fg"><label class="fl">Plate Number</label><input class="fi" id="nm-plate" placeholder="ABC 1234"></div></div>
+    <div class="fr2"><div class="fg"><label class="fl">Year</label><input class="fi" type="number" id="nm-year" placeholder="2024"></div><div class="fg"><label class="fl">Status</label><select class="fi" id="nm-stat"><option>Available</option><option>Rented</option><option>Maintenance</option></select></div></div>
+  </div>
+  <div class="m-ft"><button class="btn btn-ghost" onclick="closeM('add-moto')">Cancel</button><button class="btn btn-gold" onclick="doAddMoto()">Add</button></div>
+</div></div>
+
+<div class="overlay" id="m-add-booking"><div class="modal">
+  <div class="m-hd"><div class="m-title">New Booking</div><button class="m-close" onclick="closeM('add-booking')">✕</button></div>
+  <div class="m-body">
+    <div class="fr2"><div class="fg"><label class="fl">Client</label><select class="fi" id="bk-cl"><option value="">— Select client —</option></select></div><div class="fg"><label class="fl">Motorcycle</label><input class="fi" id="bk-moto" placeholder="Moto ID"></div></div>
+    <div class="fr2"><div class="fg"><label class="fl">Start Date</label><input class="fi" type="date" id="bk-start"></div><div class="fg"><label class="fl">Duration (months)</label><input class="fi" type="number" id="bk-dur" value="1"></div></div>
+    <div class="fg"><label class="fl">Amount ($)</label><input class="fi" type="number" id="bk-amt" placeholder="0"></div>
+  </div>
+  <div class="m-ft"><button class="btn btn-ghost" onclick="closeM('add-booking')">Cancel</button><button class="btn btn-gold" onclick="doAddBooking()">Create</button></div>
+</div></div>
+
+<div class="overlay" id="m-add-part"><div class="modal">
+  <div class="m-hd"><div class="m-title">Log Spare Part</div><button class="m-close" onclick="closeM('add-part')">✕</button></div>
+  <div class="m-body">
+    <div class="fr2"><div class="fg"><label class="fl">Part Name</label><input class="fi" id="pt-name" placeholder="e.g. Air filter"></div><div class="fg"><label class="fl">Motorcycle</label><input class="fi" id="pt-moto" placeholder="Moto ID"></div></div>
+    <div class="fr2"><div class="fg"><label class="fl">Cost ($)</label><input class="fi" type="number" id="pt-cost" placeholder="0"></div><div class="fg"><label class="fl">Supplier</label><input class="fi" id="pt-sup" placeholder="Supplier name"></div></div>
+  </div>
+  <div class="m-ft"><button class="btn btn-ghost" onclick="closeM('add-part')">Cancel</button><button class="btn btn-gold" onclick="doAddPart()">Add Part</button></div>
+</div></div>
+
+<div class="toast-area" id="toast-area"></div>
+
+<script>
+// STATE
+let cfg={feeType:'fixed',feeAmt:25,grace:3,maxPause:1,totalPause:3,cancelFee:150,maintFee:80,usageRate:5,bonus:5,penalty:10};
+let aId=null,rankMode='best',selPMv='Cash',selPM2v='Cash';
+const COL=['#D4AF37','#3ECF8E','#4A9EDB','#E0893A','#9B7FE8'];
+const av=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const avC=id=>COL[id%COL.length];
+const td=()=>new Date().toISOString().slice(0,10);
+const fa=n=>'$'+Number(n).toLocaleString();
+const fd=d=>{try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}catch{return d;}};
+const dfn=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
+
+// ── SEED DATA (used only when localStorage is empty) ──
+const SEED_clients=[
+  {id:1,name:'Ahmed Khalil',phone:'+966-50-111-2222',moto:'Yamaha YZF-R3 #04',rate:380,balance:380,status:'active',score:78,pausedWks:0,start:'2024-10-15',lastPay:null,paused:false,pauseEnd:null,days:165,lateFees:0,onTime:3,late:0,pm:'Bank Transfer'},
+  {id:2,name:'Sara Mansour',phone:'+966-55-333-4444',moto:'Honda CBR500 #07',rate:420,balance:840,status:'overdue',score:42,pausedWks:0,start:'2024-08-01',lastPay:'2024-12-01',paused:false,pauseEnd:null,days:241,lateFees:50,onTime:1,late:2,pm:'Cash'},
+  {id:3,name:'Omar Hassan',phone:'+966-54-555-6666',moto:'Kawasaki Z400 #11',rate:350,balance:0,status:'paid',score:95,pausedWks:0.5,start:'2024-09-20',lastPay:td(),paused:false,pauseEnd:null,days:192,lateFees:0,onTime:5,late:0,pm:'Mobile Money'},
+  {id:4,name:'Lina Nasser',phone:'+966-56-777-8888',moto:'Suzuki GSX-S300 #02',rate:310,balance:155,status:'partial',score:65,pausedWks:2,start:'2024-11-05',lastPay:'2024-12-15',paused:true,pauseEnd:dfn(5),days:145,lateFees:0,onTime:2,late:1,pm:'Cash'},
+  {id:5,name:'Faisal Al-Turki',phone:'+966-59-999-0000',moto:'KTM Duke 390 #09',rate:450,balance:900,status:'overdue',score:28,pausedWks:0,start:'2024-07-10',lastPay:'2024-11-01',paused:false,pauseEnd:null,days:274,lateFees:100,onTime:0,late:4,pm:'Bank Transfer'},
+];
+const SEED_payments=[
+  {date:'2024-12-01',clientId:2,client:'Sara Mansour',type:'Partial',method:'Cash',amount:210,note:'Partial',balAfter:840},
+  {date:'2024-12-15',clientId:4,client:'Lina Nasser',type:'Partial',method:'Cash',amount:155,note:'Cash',balAfter:155},
+  {date:'2025-01-05',clientId:3,client:'Omar Hassan',type:'Full',method:'Mobile Money',amount:350,note:'On-time',balAfter:0},
+  {date:'2025-01-10',clientId:1,client:'Ahmed Khalil',type:'Full',method:'Bank Transfer',amount:380,note:'Bank transfer',balAfter:380},
+];
+const SEED_expenses=[
+  {date:'2025-01-02',desc:'Oil change',moto:'Z400 #11',cost:45,assign:'business',client:null},
+  {date:'2025-01-08',desc:'Tire replacement',moto:'YZF-R3 #04',cost:120,assign:'business',client:null},
+  {date:'2025-01-12',desc:'Brake pads',moto:'CBR500 #07',cost:60,assign:'client',client:'Sara Mansour'},
+];
+const SEED_motos=[
+  {id:'YZF-R3 #04',plate:'SAR 2041',year:2023,status:'Rented'},
+  {id:'CBR500 #07',plate:'SAR 7834',year:2022,status:'Rented'},
+  {id:'Z400 #11',plate:'SAR 1192',year:2023,status:'Rented'},
+  {id:'GSX-S300 #02',plate:'SAR 5510',year:2022,status:'Rented'},
+  {id:'Duke 390 #09',plate:'SAR 9908',year:2023,status:'Rented'},
+  {id:'R15 #13',plate:'SAR 3345',year:2024,status:'Available'},
+  {id:'Ninja 400 #06',plate:'SAR 8821',year:2023,status:'Maintenance'},
+];
+const SEED_parts=[
+  {name:'Air Filter',moto:'Z400 #11',cost:35,date:'2025-01-02',supplier:'SpeedParts Co.'},
+  {name:'Brake Pads',moto:'CBR500 #07',cost:60,date:'2025-01-12',supplier:'MotoZone'},
+  {name:'Engine Oil 4L',moto:'YZF-R3 #04',cost:28,date:'2025-01-08',supplier:'SpeedParts Co.'},
+];
+const SEED_bookings=[
+  {id:'BK-001',client:'Khalid Yusuf',moto:'R15 #13',start:'2025-02-01',duration:3,amount:900,status:'Confirmed'},
+  {id:'BK-002',client:'Nora Al-Said',moto:'Ninja 400 #06',start:'2025-03-01',duration:6,amount:2400,status:'Pending'},
+];
+const SEED_actLog=[
+  {action:'Payment of $380 recorded for Ahmed Khalil',user:'Admin',time:'Jan 10, 09:15',type:'pay'},
+  {action:'Contract created for Faisal Al-Turki',user:'Admin',time:'Jul 10, 11:00',type:'create'},
+  {action:'Contract paused for Lina Nasser (5 days)',user:'Admin',time:'Jan 8, 14:30',type:'pause'},
+  {action:'Late fee applied to Sara Mansour ($50)',user:'System',time:'Jan 5, 00:00',type:'penalty'},
+  {action:'Maintenance logged on Z400 #11 ($45)',user:'Admin',time:'Jan 2, 10:20',type:'maint'},
+];
+const SEED_cfg={feeType:'fixed',feeAmt:25,grace:3,maxPause:1,totalPause:3,cancelFee:150,maintFee:80,usageRate:5,bonus:5,penalty:10};
+
+// ── LOCALSTORAGE HELPERS ──
+function lsGet(key,fallback){try{const v=localStorage.getItem('mq_'+key);return v?JSON.parse(v):fallback;}catch{return fallback;}}
+function lsSave(){
+  try{
+    localStorage.setItem('mq_clients',JSON.stringify(clients));
+    localStorage.setItem('mq_payments',JSON.stringify(payments));
+    localStorage.setItem('mq_expenses',JSON.stringify(expenses));
+    localStorage.setItem('mq_motos',JSON.stringify(motos));
+    localStorage.setItem('mq_parts',JSON.stringify(parts));
+    localStorage.setItem('mq_bookings',JSON.stringify(bookings));
+    localStorage.setItem('mq_actLog',JSON.stringify(actLog));
+    localStorage.setItem('mq_cfg',JSON.stringify(cfg));
+  }catch(e){console.warn('MQ: localStorage save failed',e);}
+}
+function lsClear(){
+  // 1. Remove ALL mq_* keys — wipes data AND all old flags from any prior version.
+  const keys=Object.keys(localStorage).filter(k=>k.startsWith('mq_'));
+  keys.forEach(k=>localStorage.removeItem(k));
+  // 2. Re-set mq_seed_loaded so seed block is skipped on next load → empty system.
+  localStorage.setItem('mq_seed_loaded','true');
+  location.reload();
+}
+
+// ── LOAD DATA ──
+// lsGet always falls back to [] — SEED is NEVER an automatic fallback here.
+let clients  = lsGet('clients',  []);
+let payments = lsGet('payments', []);
+let expenses = lsGet('expenses', []);
+let motos    = lsGet('motos',    []);
+let parts    = lsGet('parts',    []);
+let bookings = lsGet('bookings', []);
+let actLog   = lsGet('actLog',   []);
+cfg = lsGet('cfg', SEED_cfg);
+
+// ── ONE-TIME SEED INJECTION ──
+// Gate: mq_seed_loaded flag.
+// IF absent  → first-ever open  → inject seed, save everything, set flag.
+// IF present → reload OR reset  → load only what lsGet found above ([] after reset).
+// lsClear() removes ALL mq_* keys including mq_seed_loaded, so after reset
+// lsGet returns [] for every array AND the flag is gone — seed block is entered
+// but we detect reset vs first-open by checking if clients array is still empty
+// after lsGet... actually we don't need to: after reset, flag is gone so block
+// runs — but we must NOT reinject seed after reset.
+// SOLUTION: lsClear() sets mq_seed_loaded AFTER wiping data keys.
+// That way flag survives reset → seed block is skipped → system starts empty.
+if(localStorage.getItem('mq_seed_loaded') !== 'true'){
+  // First-ever open only — inject seed data into live arrays
+  clients  = SEED_clients.map(c=>({...c}));
+  payments = SEED_payments.map(p=>({...p}));
+  expenses = SEED_expenses.map(e=>({...e}));
+  motos    = SEED_motos.map(m=>({...m}));
+  parts    = SEED_parts.map(p=>({...p}));
+  bookings = SEED_bookings.map(b=>({...b}));
+  actLog   = SEED_actLog.map(l=>({...l}));
+  try{
+    localStorage.setItem('mq_seed_loaded','true');
+    localStorage.setItem('mq_clients',  JSON.stringify(clients));
+    localStorage.setItem('mq_payments', JSON.stringify(payments));
+    localStorage.setItem('mq_expenses', JSON.stringify(expenses));
+    localStorage.setItem('mq_motos',    JSON.stringify(motos));
+    localStorage.setItem('mq_parts',    JSON.stringify(parts));
+    localStorage.setItem('mq_bookings', JSON.stringify(bookings));
+    localStorage.setItem('mq_actLog',   JSON.stringify(actLog));
+  }catch(e){console.warn('MQ: seed injection failed',e);}
+}
+// From this point, SEED constants are never used again.
+
+// ── ONE-TIME DATA MIGRATION ──
+// Runs every load. Idempotent — safe to run multiple times.
+function migrateData(){
+  let changed=0;
+
+  // build lookup maps for fast access
+  const clientById =new Map(clients.map(c=>[c.id,   c]));
+  const clientByName=new Map(clients.map(c=>[c.name, c]));
+
+  // build a set of all known moto.id values (exact)
+  const motoIds=new Set(motos.map(m=>m.id));
+
+  // ── 1. PAYMENTS: ensure every payment has clientId ──
+  payments.forEach(p=>{
+    if(p.clientId==null){
+      // resolve by name → assign clientId
+      const c=clientByName.get(p.client);
+      if(c){p.clientId=c.id;changed++;}
+    } else {
+      // clientId exists — make sure client name stays in sync for display
+      const c=clientById.get(p.clientId);
+      if(c&&p.client!==c.name){p.client=c.name;changed++;}
+    }
+  });
+
+  // ── 2. CLIENTS: ensure c.moto matches an exact moto.id ──
+  // Problem: c.moto might be "Yamaha YZF-R3 #04" while moto.id is "YZF-R3 #04"
+  clients.forEach(c=>{
+    if(!c.moto)return;
+    if(motoIds.has(c.moto))return; // already matches exactly — nothing to do
+    // try to find a moto whose id is contained within c.moto (brand prefix case)
+    const match=motos.find(m=>c.moto.includes(m.id));
+    if(match){c.moto=match.id;changed++;}
+  });
+
+  // ── 3. EXPENSES: ensure e.moto matches an exact moto.id ──
+  expenses.forEach(e=>{
+    if(!e.moto)return;
+    if(motoIds.has(e.moto))return;
+    const match=motos.find(m=>e.moto.includes(m.id));
+    if(match){e.moto=match.id;changed++;}
+  });
+
+  // ── 4. PARTS: ensure p.moto matches an exact moto.id ──
+  parts.forEach(p=>{
+    if(!p.moto)return;
+    if(motoIds.has(p.moto))return;
+    const match=motos.find(m=>p.moto.includes(m.id));
+    if(match){p.moto=match.id;changed++;}
+  });
+
+  // ── 5. CLIENTS: ensure required flags exist ──
+  clients.forEach(c=>{
+    if(c.penaltyApplied===undefined){c.penaltyApplied=false;changed++;}
+    if(c.penaltyCycle  ===undefined){c.penaltyCycle=null;  changed++;}
+    if(c.lateFees      ===undefined){c.lateFees=0;         changed++;}
+    if(c.onTime        ===undefined){c.onTime=0;           changed++;}
+    if(c.late          ===undefined){c.late=0;             changed++;}
+    if(c.days          ===undefined){c.days=0;             changed++;}
+    if(c.overdueCount  ===undefined){c.overdueCount=0;     changed++;}
+  });
+
+  if(changed>0){
+    lsSave();
+    console.log('MQ migration: fixed '+changed+' inconsistencies');
+  }
+}
+
+// ── ONE-TIME PAYMENT clientId MIGRATION ──
+function migratePayments(){
+  let updated=false;
+
+  payments.forEach(p=>{
+    if(!p.clientId&&p.client){
+      const cl=clients.find(c=>c.name===p.client);
+      if(cl){
+        p.clientId=cl.id;
+        updated=true;
+      }
+    }
+  });
+
+  if(updated){
+    lsSave();
+  }
+}
+
+function generateClientDecisions(){
+  const decisions=[];
+  clients.forEach(c=>{
+    const overdueCount=c.overdueCount||0;
+    const balance=c.balance||0;
+    const monthly=c.rate||0;
+    const score=c.score||0;
+    // HIGH RISK
+    if(score<40||overdueCount>=2||balance>monthly*2){
+      decisions.push({
+        clientId:c.id,
+        message:'High Risk Client — Consider contract termination',
+        severity:'HIGH'
+      });
+    }
+    // GOOD CLIENT
+    else if(score>80&&overdueCount===0){
+      decisions.push({
+        clientId:c.id,
+        message:'Top Client — Offer upgrade or priority',
+        severity:'LOW'
+      });
+    }
+  });
+  return decisions;
+}
+
+function calcFin(){
+  // separate income streams by category
+  const finInc =payments.filter(p=>p.category==='financing'||!p.category).reduce((s,p)=>s+p.amount,0);
+  const maintInc=payments.filter(p=>p.category==='maintenance').reduce((s,p)=>s+p.amount,0);
+  const inc=finInc+maintInc;
+  const biz=expenses.filter(e=>e.desc.startsWith('Parts')||e.desc.startsWith('Labor')).reduce((s,e)=>s+e.cost,0);
+  const lf=clients.reduce((s,c)=>s+c.lateFees,0);
+  const gross=inc+lf;const net=gross-biz;
+  const mg=gross>0?Math.round(net/gross*100):0;
+  return{inc,finInc,maintInc,biz,lf,gross,net,mg,
+    active:clients.filter(c=>c.status!=='cancelled').length,
+    overdue:clients.filter(c=>c.status==='overdue').length,
+    paid:clients.filter(c=>c.status==='paid').length,
+    partial:clients.filter(c=>c.status==='partial').length
+  };
+}
+const pen=c=>cfg.feeType==='fixed'?cfg.feeAmt:Math.round(c.rate*cfg.feeAmt/100);
+const sc=s=>s>=80?'var(--green)':s>=60?'var(--gold)':s>=40?'var(--orange)':'var(--red)';
+const sb=c=>{
+  if(c.paused)return'<span class="badge bo"><span class="bdot"></span>Paused</span>';
+  const m={paid:'bg',partial:'bgo',overdue:'br',active:'bb',cancelled:'bgr'};
+  const l={paid:'Paid',partial:'Partial',overdue:'Overdue',active:'Active',cancelled:'Cancelled'};
+  return`<span class="badge ${m[c.status]||'bgr'}"><span class="bdot"></span>${l[c.status]||c.status}</span>`;
+};
+const pmb=p=>{if(!p)return'';const m={Cash:'bg','Mobile Money':'bb','Bank Transfer':'bgo'};return`<span class="badge ${m[p]||'bgr'}" style="font-size:10px;">${p}</span>`;};
+
+function checkOverdue(){
+  const now=new Date();
+  clients.forEach(c=>{
+    if(c.status==='cancelled'||c.paused||c.status==='paid')return;
+    if(c.balance<=0)return;
+    if(!c.lastPay&&!c.start)return;
+
+    // reference point: last payment date, or contract start if never paid
+    const ref=c.lastPay?new Date(c.lastPay):new Date(c.start);
+    const daysSince=Math.floor((now-ref)/864e5);
+    const graceCutoff=30+cfg.grace;
+
+    // mark overdue once grace period is exceeded
+    if(daysSince>graceCutoff&&c.status!=='overdue'){
+      c.status='overdue';
+      c.overdueCount=(c.overdueCount||0)+1;
+    }
+
+    // cycle key: the reference date string that defines this billing cycle.
+    // penaltyCycle stores the cycle key for which penalty was already applied.
+    // If they differ, penalty has NOT been applied for this cycle yet.
+    if(c.status==='overdue'){
+      const cycleKey=c.lastPay||c.start;
+      const alreadyApplied=(c.penaltyCycle===cycleKey)||c.penaltyApplied;
+      if(!alreadyApplied){
+        const fee=pen(c);
+        c.balance=parseFloat((c.balance+fee).toFixed(2));
+        c.lateFees=parseFloat(((c.lateFees||0)+fee).toFixed(2));
+        c.score=Math.max(0,c.score-cfg.penalty);
+        // lock penalty for this cycle using both mechanisms
+        c.penaltyCycle=cycleKey;  // cycle-based lock (primary)
+        c.penaltyApplied=true;    // boolean lock (legacy safety)
+        logAct('Penalty '+fa(fee)+' applied to '+c.name+' (cycle: '+cycleKey+')','System','penalty');
+      }
+    }
+  });
+}
+
+function checkResume(){
+  clients.forEach(c=>{if(c.paused&&c.pauseEnd&&new Date(c.pauseEnd)<=new Date()){c.paused=false;c.pauseEnd=null;logAct('Contract auto-resumed for '+c.name,'System','resume');}});
+}
+
+function render(){
+  try{
+    checkOverdue();
+    checkResume();
+    lsSave();
+    const fin=calcFin();
+    document.getElementById('sb-profit').textContent=fa(fin.net);
+    document.getElementById('nb-ov').textContent=fin.overdue;
+    document.getElementById('cfg-tc').textContent=clients.length;
+    document.getElementById('cl-count').textContent=clients.length+' contracts';
+    rKPI(fin);rDue(fin);rAlerts(fin);rChart();rRank();rOv();rInsights();rCashFlow();renderClientDecisions();renderSmartDecisions();
+    rClients(document.getElementById('cl-filter').value);
+    rInv();rBookings();rFin(fin);rRpts(fin);rMaint();rLog();rNotif(fin);
+  }catch(e){
+    console.error('MQ: render error',e);
+    // show error only if toast area is available
+    try{toast('UI update error: '+e.message,'red');}catch(_){}
+  }
+}
+
+function calcInsights(){
+  const active=clients.filter(c=>c.status!=='cancelled');
+  if(!active.length) return null;
+
+  // ── moto profit data (reuse existing function) ──
+  const motoProfit=calcMotoProfit();
+  const topMoto   =motoProfit.length?motoProfit[0]:null;
+  const worstMoto =motoProfit.length?motoProfit[motoProfit.length-1]:null;
+
+  // ── pre-compute per-client payment totals using clientId (not name) ──
+  const payTotalById=new Map();
+  payments.forEach(p=>{
+    if(p.clientId==null) return;
+    payTotalById.set(p.clientId,(payTotalById.get(p.clientId)||0)+p.amount);
+  });
+
+  // ── TOP 10: score + on-time bonus - overdue penalty ──
+  const topRanked=active.map(c=>{
+    const score=(c.score||0)+((c.onTime||0)*5)-((c.overdueCount||0)*20);
+    return{c,score};
+  }).sort((a,b)=>b.score-a.score);
+
+  const top10=clients.slice(0,10);
+
+  // ── WORST 10: risk = low score + overdue history + outstanding balance ──
+  const worstRanked=active.map(c=>{
+    const risk=(100-(c.score||0))+((c.overdueCount||0)*25)+((c.balance||0)/10);
+    return{c,risk};
+  }).sort((a,b)=>b.risk-a.risk);
+
+  const worst10=worstRanked.slice(0,10).map(x=>x.c);
+
+  // ── RISKY CLIENTS: score < 50 OR overdueCount >= 2 OR balance > rate * 2 ──
+  const risky=active.filter(c=>{
+    const overdueCount=c.overdueCount||0;
+    return (c.score||0)<50 || overdueCount>=2 || (c.balance||0)>(c.rate||0)*2;
+  });
+
+  // ── warnings ──
+  const warnings=[];
+  motoProfit.forEach(({m,totalExp})=>{
+    if(totalExp>200) warnings.push({type:'orange',icon:'🔧',title:'High Maintenance Cost',body:m.id+' — expenses: '+fa(totalExp)});
+  });
+  motoProfit.forEach(({m,net})=>{
+    if(net<0) warnings.push({type:'red',icon:'📉',title:'Low Profitability Motorcycle',body:m.id+' — net: '+fa(net)});
+  });
+  active.filter(c=>(c.score||0)<30||(c.pausedWks||0)>=cfg.totalPause).forEach(c=>{
+    warnings.push({type:'red',icon:'⚠',title:'Client at Risk of Cancellation',body:c.name+' — score: '+c.score+(c.pausedWks>=cfg.totalPause?' · pause limit reached':'')});
+  });
+
+  // ── predictions ──
+  const activeContracts=active.filter(c=>!c.paused&&c.status!=='cancelled');
+  const expectedMonthly=activeContracts.reduce((s,c)=>s+c.rate,0);
+  const overdueRisk=active.filter(c=>c.status==='overdue'||(c.late||0)>0).length;
+  const overdueRiskPct=active.length?Math.round(overdueRisk/active.length*100):0;
+
+  return{topMoto,worstMoto,top10,worst10,risky,warnings,expectedMonthly,overdueRiskPct,activeContracts:activeContracts.length};
+}
+
+function generateSmartDecisions(){
+  const decisions=[];
+
+  // CLIENT DECISIONS
+  clients.forEach(c=>{
+    const overdue=c.overdueCount||0;
+    const balance=c.balance||0;
+    const score=c.score||0;
+    const monthly=c.rate||0;
+    const riskScore=(100-score)+(overdue*20)+(balance/10);
+    if(riskScore>120){
+      decisions.push({clientId:c.id,severity:'HIGH',
+        message:c.name+' — HIGH RISK\nScore: '+score+' | Overdue: '+overdue+' | Balance: $'+balance+'\nAction: Consider contract termination or strict follow-up'});
+    } else if(riskScore>=70){
+      decisions.push({clientId:c.id,severity:'MEDIUM',
+        message:c.name+' — WARNING\nScore: '+score+' | Overdue: '+overdue+' | Balance: $'+balance+'\nAction: Monitor closely'});
+    } else if(riskScore<40){
+      decisions.push({clientId:c.id,severity:'LOW',
+        message:c.name+' — GOOD CLIENT\nScore: '+score+' | On-time payments\nAction: Offer upgrade or rewards'});
+    }
+  });
+
+  // MOTORCYCLE DECISIONS
+  if(typeof calcMotoProfit==='function'){
+    calcMotoProfit().forEach(m=>{
+      const income=m.income||0;
+      const exp=m.totalExp||0;
+      const profit=m.net||0;
+      if(profit<0){
+        decisions.push({severity:'HIGH',
+          message:m.m.id+' — LOSS\nIncome: $'+income+' | Expenses: $'+exp+'\nLoss: $'+profit+'\nAction: Sell or stop using this motorcycle'});
+      } else if(profit<200){
+        decisions.push({severity:'MEDIUM',
+          message:m.m.id+' — LOW PROFIT\nIncome: $'+income+' | Expenses: $'+exp+'\nNet: $'+profit+'\nAction: Reduce maintenance cost'});
+      } else {
+        decisions.push({severity:'LOW',
+          message:m.m.id+' — HIGH PROFIT\nNet: $'+profit+'\nAction: Expand usage or buy similar bikes'});
+      }
+    });
+  }
+
+  // BUSINESS DECISIONS
+  const financingIncome=payments
+    .filter(p=>p.category==='financing'||!p.category)
+    .reduce((s,p)=>s+(p.amount||0),0);
+  const maintenanceIncome=payments
+    .filter(p=>p.category==='maintenance')
+    .reduce((s,p)=>s+(p.amount||0),0);
+  if(maintenanceIncome>financingIncome){
+    decisions.push({severity:'MEDIUM',
+      message:'Workshop stronger than financing\nMaintenance: $'+maintenanceIncome+' | Financing: $'+financingIncome+'\nAction: Expand workshop services'});
+  }
+  if(financingIncome<1000){
+    decisions.push({severity:'HIGH',
+      message:'Low financing income: $'+financingIncome+'\nAction: Improve payment collection'});
+  }
+
+  return decisions;
+}
+
+function renderSmartDecisions(){
+  const container=document.getElementById('alerts-area');
+  if(!container) return;
+  const decisions=generateSmartDecisions();
+  if(!decisions.length) return;
+  // prevent duplication on re-render
+  container.querySelectorAll('.smart-decision').forEach(el=>el.remove());
+  const html=decisions.map(d=>{
+    let cls='al-b',title='Info';
+    if(d.severity==='HIGH'){cls='al-r';title='Critical';}
+    else if(d.severity==='MEDIUM'){cls='al-g';title='Warning';}
+    else if(d.severity==='LOW'){cls='al-gr';title='Opportunity';}
+    return`<div class="alert ${cls} smart-decision"><div class="al-ico">⚡</div><div><div class="al-title">${title}</div><div class="al-body">${d.message.replace(/\n/g,'<br>')}</div></div></div>`;
+  }).join('');
+  container.insertAdjacentHTML('beforeend',html);
+}
+
+function renderClientDecisions(){
+  const container=document.getElementById('insights-warnings');
+  if(!container) return;
+  const decisions=generateClientDecisions();
+  if(!decisions||!decisions.length) return;
+  const html=decisions.map(d=>{
+    let cls='al-b',title='Notice';
+    if(d.severity==='HIGH'){cls='al-r';title='High Risk';}
+    else if(d.severity==='LOW'){cls='al-gr';title='Top Client';}
+    else if(d.severity==='MEDIUM'){cls='al-g';title='Warning';}
+    const client=clients.find(c=>c.id===d.clientId);
+    return`<div class="alert ${cls}"><div class="al-ico">⚠</div><div><div class="al-title">${title} — ${client?.name||'Unknown'}</div><div class="al-body">${d.message}</div></div></div>`;
+  }).join('');
+  // APPEND only — do not overwrite existing alerts
+  container.insertAdjacentHTML('beforeend',html);
+}
+
+function rInsights(){
+  const data=calcInsights();
+  document.getElementById('insights-date').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+
+  if(!data){
+    document.getElementById('insights-predictions').innerHTML='<div class="empty" style="grid-column:1/-1;">No data yet — add clients to see insights.</div>';
+    ['insights-warnings','insights-top10','insights-worst10','insights-risky','insights-motos'].forEach(id=>{document.getElementById(id).innerHTML='';});
+    return;
+  }
+
+  // ── predictions ──
+  document.getElementById('insights-predictions').innerHTML=`
+    <div class="kpi kgr" style="margin-bottom:0;">
+      <div class="kpi-lbl">Expected Monthly Income</div>
+      <div class="kpi-val">${fa(data.expectedMonthly)}</div>
+      <div class="kpi-meta up">${data.activeContracts} active contracts</div>
+    </div>
+    <div class="kpi ${data.overdueRiskPct>30?'kr':'kg'}" style="margin-bottom:0;">
+      <div class="kpi-lbl">Overdue Risk</div>
+      <div class="kpi-val">${data.overdueRiskPct}%</div>
+      <div class="kpi-meta ${data.overdueRiskPct>30?'dn':''}">${data.overdueRiskPct>30?'High risk — review overdue clients':'Low risk — payments on track'}</div>
+    </div>`;
+
+  // ── warnings ──
+  const warnColors={red:'al-r',orange:'al-g'};
+  document.getElementById('insights-warnings').innerHTML=data.warnings.length
+    ?data.warnings.map(w=>`<div class="alert ${warnColors[w.type]||'al-g'}" style="margin-bottom:7px;"><div class="al-ico">${w.icon}</div><div><div class="al-title">${w.title}</div><div class="al-body">${w.body}</div></div></div>`).join('')
+    :'<div class="alert al-gr"><div class="al-ico">✓</div><div><div class="al-title">No Warnings</div><div class="al-body">All motorcycles and clients are within normal parameters.</div></div></div>';
+
+  // ── top 10 ──
+  document.getElementById('insights-top10').innerHTML=data.top10.length
+    ?data.top10.map((c,i)=>`
+      <div class="rank-item">
+        <div class="rn ${i<3?'t3':''}">${i+1}</div>
+        <div class="rank-info"><div class="rank-name">${c.name}</div><div class="rank-meta">${c.onTime||0} on-time · score ${c.score}</div></div>
+        <span class="badge bg" style="font-size:10px;">${fa(payments.filter(p=>p.clientId===c.id).reduce((s,p)=>s+p.amount,0))}</span>
+      </div>`).join('')
+    :'<div class="empty">No clients yet</div>';
+
+  // ── worst 10 ──
+  document.getElementById('insights-worst10').innerHTML=data.worst10.length
+    ?data.worst10.map((c,i)=>`
+      <div class="rank-item">
+        <div class="rn" style="color:var(--red);">${i+1}</div>
+        <div class="rank-info"><div class="rank-name">${c.name}</div><div class="rank-meta">${c.late||0} late · score ${c.score}</div></div>
+        <span class="badge ${c.status==='overdue'?'br':'bo'}" style="font-size:10px;">${c.status==='overdue'?'Overdue':'Late'}</span>
+      </div>`).join('')
+    :'<div class="empty">No clients yet</div>';
+
+  // ── risky clients ──
+  document.getElementById('insights-risky').innerHTML=data.risky.length
+    ?data.risky.map(c=>`
+      <div class="rank-item">
+        <div class="rank-info"><div class="rank-name">${c.name}</div><div class="rank-meta">Score: ${c.score} · ${c.late||0} late · ${c.status}</div></div>
+        <span class="badge br" style="font-size:10px;">At Risk</span>
+      </div>`).join('')
+    :'<div class="alert al-gr" style="margin:0;"><div class="al-ico">✓</div><div><div class="al-title">No Risky Clients</div></div></div>';
+
+  // ── moto highlights ──
+  const mh=[];
+  if(data.topMoto)   mh.push(`<div class="rank-item"><div class="rank-info"><div class="rank-name">🏆 ${data.topMoto.m.id}</div><div class="rank-meta">Top profitable motorcycle</div></div><span class="badge bg" style="font-size:10px;">+${fa(data.topMoto.net)}</span></div>`);
+  if(data.worstMoto) mh.push(`<div class="rank-item"><div class="rank-info"><div class="rank-name">📉 ${data.worstMoto.m.id}</div><div class="rank-meta">Lowest profit motorcycle</div></div><span class="badge ${data.worstMoto.net<0?'br':'bo'}" style="font-size:10px;">${fa(data.worstMoto.net)}</span></div>`);
+  document.getElementById('insights-motos').innerHTML=mh.length?mh.join(''):'<div class="empty">No fleet data yet</div>';
+}
+
+// ── helpers ──
+function calcDaysOverdue(c){
+  if(c.status!=='overdue'||(!c.lastPay&&!c.start)) return 0;
+  const ref=c.lastPay?new Date(c.lastPay):new Date(c.start);
+  return Math.max(0,Math.floor((new Date()-ref)/864e5)-30);
+}
+function isBlocked(c){
+  return c.status==='overdue'&&calcDaysOverdue(c)>14;
+}
+function calcEfficiency(motoId){
+  // income / (totalExp) ratio using calcMotoProfit data
+  const data=calcMotoProfit().find(x=>x.m.id===motoId);
+  if(!data) return null;
+  const{income,lateFees,totalExp}=data;
+  const totalInc=income+(lateFees||0);
+  if(totalExp===0) return totalInc>0?{label:'Efficient',cls:'bg',ratio:null}:{label:'No Data',cls:'bgr',ratio:null};
+  const ratio=parseFloat((totalInc/totalExp).toFixed(2));
+  let label,cls;
+  if(ratio>=2)     {label='Efficient';   cls='bg';}
+  else if(ratio>=1){label='Average';     cls='bgo';}
+  else             {label='Loss Machine';cls='br';}
+  return{label,cls,ratio};
+}
+
+// ── STEP 6: Cash Flow card ──
+function rCashFlow(){
+  const now=new Date();
+  const thisMonth=now.getMonth();
+  const thisYear=now.getFullYear();
+
+  // expected: sum of rates for all active non-cancelled non-paused clients
+  const expected=clients
+    .filter(c=>c.status!=='cancelled'&&!c.paused)
+    .reduce((s,c)=>s+c.rate,0);
+
+  // actual: payments made this calendar month
+  const actual=payments
+    .filter(p=>{
+      const d=new Date(p.date);
+      return d.getMonth()===thisMonth&&d.getFullYear()===thisYear;
+    })
+    .reduce((s,p)=>s+p.amount,0);
+
+  const gap=Math.max(0,expected-actual);
+  const gapPct=expected>0?Math.round(gap/expected*100):0;
+
+  // risk level
+  let badgeHtml,bodyExtra='';
+  if(gapPct>30){
+    badgeHtml='<span class="badge br" style="font-size:12px;font-weight:800;">⚠ CRITICAL CASH FLOW RISK</span>';
+  } else if(gapPct>15){
+    badgeHtml='<span class="badge bo" style="font-size:12px;font-weight:700;">⚡ WARNING</span>';
+  } else {
+    badgeHtml='<span class="badge bg" style="font-size:12px;">✓ On Track</span>';
+  }
+  document.getElementById('cashflow-badge').innerHTML=badgeHtml;
+
+  document.getElementById('cashflow-body').innerHTML=`
+    <div>
+      <div class="sum-row"><span class="sum-lbl">Expected Monthly Income</span><span class="sum-val" style="color:var(--green);">${fa(expected)}</span></div>
+      <div class="sum-row"><span class="sum-lbl">Actual Collected (this month)</span><span class="sum-val" style="color:var(--gold);">${fa(actual)}</span></div>
+      <div class="sum-row"><span class="sum-lbl">Gap</span><span class="sum-val" style="color:${gapPct>30?'var(--red)':gapPct>15?'var(--orange)':'var(--green)'};">${fa(gap)} (${gapPct}%)</span></div>
+    </div>
+    <div>
+      <div class="sum-row"><span class="sum-lbl">Blocked Clients</span><span class="sum-val" style="color:var(--red);">${clients.filter(isBlocked).length}</span></div>
+      <div class="sum-row"><span class="sum-lbl">Overdue &gt;14 days</span><span class="sum-val" style="color:var(--red);">${clients.filter(c=>calcDaysOverdue(c)>14).length}</span></div>
+      <div class="sum-row"><span class="sum-lbl">At-Risk Amount</span><span class="sum-val" style="color:var(--red);">${fa(clients.filter(isBlocked).reduce((s,c)=>s+c.balance,0))}</span></div>
+    </div>`;
+}
+
+function rKPI(fin){
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi kgr"><div class="kpi-lbl">Fully Paid</div><div class="kpi-val">${fin.paid}</div><div class="kpi-meta up">${fin.paid} clients current</div></div>
+    <div class="kpi kg"><div class="kpi-lbl">Partial Payments</div><div class="kpi-val">${fin.partial}</div><div class="kpi-meta">Balance remaining</div></div>
+    <div class="kpi kr"><div class="kpi-lbl">Overdue / Unpaid</div><div class="kpi-val">${fin.overdue}</div><div class="kpi-meta dn">${fin.overdue>0?'Action required':'All clear'}</div></div>
+    <div class="kpi kb"><div class="kpi-lbl">Total Collected</div><div class="kpi-val">${fa(fin.gross)}</div><div class="kpi-meta up">${payments.length} transactions</div></div>`;
+}
+
+function rDue(fin){
+  const due=clients.filter(c=>c.balance>0&&!c.paused&&c.status!=='cancelled');
+  document.getElementById('due-sub').textContent=due.length+' pending';
+  document.getElementById('due-total').textContent=fa(due.reduce((s,c)=>s+c.balance,0));
+  document.getElementById('due-list').innerHTML=due.length===0
+    ?'<div class="empty">✓ All clients paid up</div>'
+    :due.map(c=>`<div class="due-item">
+      <div class="due-av" style="background:${avC(c.id)}18;color:${avC(c.id)};">${av(c.name)}</div>
+      <div class="due-info"><div class="due-name">${c.name}</div><div class="due-meta">${c.moto} · ${pmb(c.pm)}</div></div>
+      <span class="due-amt">${fa(c.balance)}</span>
+      <button class="btn btn-green btn-xs" onclick="openPayM(${c.id})">Mark as Paid</button>
+    </div>`).join('');
+}
+
+function rAlerts(fin){
+  const a=[];
+  clients.filter(c=>c.status==='overdue').forEach(c=>a.push(`<div class="alert al-r"><div class="al-ico">⚠</div><div><div class="al-title">${c.name} — Overdue</div><div class="al-body">Balance: ${fa(c.balance)} · Penalty: ${fa(pen(c))}</div></div></div>`));
+  clients.filter(c=>c.paused&&c.pausedWks>=cfg.totalPause).forEach(c=>a.push(`<div class="alert al-g"><div class="al-ico">⚠</div><div><div class="al-title">${c.name} — Pause Limit Reached</div><div class="al-body">Consider cancellation (${c.pausedWks} wks used)</div></div></div>`));
+  clients.filter(c=>c.paused&&c.pausedWks<cfg.totalPause).forEach(c=>a.push(`<div class="alert al-g"><div class="al-ico">⏸</div><div><div class="al-title">${c.name} — Paused</div><div class="al-body">Resumes: ${fd(c.pauseEnd)}</div></div></div>`));
+  if(a.length===0)a.push('<div class="alert al-gr"><div class="al-ico">✓</div><div><div class="al-title">All Clear</div><div class="al-body">No urgent alerts.</div></div></div>');
+  document.getElementById('alerts-area').innerHTML=a.join('');
+}
+
+function rChart(){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const w1=[240,180,320,150,420,280,350],w2=[200,220,280,190,360,240,310],w3=[160,140,220,120,300,200,260];
+  const mx=Math.max(...w1,...w2,...w3);
+  document.getElementById('wk-chart').innerHTML=days.map((d,i)=>`
+    <div class="bc">
+      <div style="display:flex;gap:3px;align-items:flex-end;height:78px;">
+        <div class="bar" style="width:9px;height:${Math.round(w3[i]/mx*74)}px;background:var(--s3);"></div>
+        <div class="bar" style="width:9px;height:${Math.round(w2[i]/mx*74)}px;background:var(--g3);"></div>
+        <div class="bar" style="width:9px;height:${Math.round(w1[i]/mx*74)}px;background:var(--gold);"></div>
+      </div><div class="bl">${d}</div>
+    </div>`).join('');
+}
+
+function rRank(){
+  const sorted=[...clients].filter(c=>c.status!=='cancelled').sort((a,b)=>b.score-a.score);
+  const list=rankMode==='best'?sorted.slice(0,5):sorted.slice(-5).reverse();
+  document.getElementById('rank-list').innerHTML=list.map((c,i)=>`
+    <div class="rank-item">
+      <div class="rn ${i<3&&rankMode==='best'?'t3':''}">${i+1}</div>
+      <div class="rank-info"><div class="rank-name">${c.name}</div><div class="rank-meta">${c.onTime} on-time · ${c.late} late</div></div>
+      <div class="sc-row" style="width:100px;">
+        <div class="sc-track"><div class="sc-fill" style="width:${c.score}%;background:${sc(c.score)};"></div></div>
+        <span style="font-size:12px;font-weight:700;color:${sc(c.score)};width:24px;text-align:right;">${c.score}</span>
+      </div>
+    </div>`).join('');
+}
+
+function rOv(){
+  const ov=clients.filter(c=>c.status==='overdue');
+  document.getElementById('ov-badge').textContent=ov.length+' overdue';
+  document.getElementById('ov-tbody').innerHTML=ov.length===0
+    ?'<tr><td colspan="7" class="empty">No overdue accounts ✓</td></tr>'
+    :ov.map(c=>{const dl=Math.floor(Math.random()*25)+5;return`<tr class="rr">
+      <td><strong>${c.name}</strong><br><span style="font-size:11px;color:var(--g2);">${c.phone}</span></td>
+      <td style="font-size:12px;color:var(--g2);">🏍 ${c.moto}</td>
+      <td style="font-size:12px;color:var(--g2);">${c.lastPay?fd(c.lastPay):'Never'}</td>
+      <td><span class="badge br">${dl}d</span></td>
+      <td style="font-weight:700;color:var(--red);">${fa(c.balance)}</td>
+      <td style="color:var(--orange);">${fa(pen(c))}</td>
+      <td><button class="btn btn-green btn-xs" onclick="openPayM(${c.id})">Collect</button></td>
+    </tr>`;}).join('');
+}
+
+function rClients(filter='all'){
+  let list=clients;
+  if(filter==='active')list=clients.filter(c=>!c.paused&&c.status!=='overdue'&&c.status!=='cancelled');
+  if(filter==='overdue')list=clients.filter(c=>c.status==='overdue');
+  if(filter==='paused')list=clients.filter(c=>c.paused);
+  if(filter==='paid')list=clients.filter(c=>c.status==='paid');
+  document.getElementById('cl-tbody').innerHTML=list.map(c=>{
+    const pr=c.paused&&c.pauseEnd?Math.max(0,Math.ceil((new Date(c.pauseEnd)-new Date())/864e5))+'d left':'—';
+    return`<tr class="${c.status==='overdue'?'rr':c.paused?'ro':''}">
+      <td><div style="display:flex;align-items:center;gap:9px;">
+        <div class="av" style="background:${avC(c.id)}18;color:${avC(c.id)};">${av(c.name)}</div>
+        <div><strong>${c.name}</strong><br><span style="font-size:11px;color:var(--g2);">${c.phone}</span></div>
+      </div></td>
+      <td><span style="font-family:'Space Mono',monospace;font-size:11px;color:var(--g2);">${c.idNumber||'—'}</span></td>
+      <td style="font-size:12px;color:var(--g2);">🏍 ${c.moto}</td>
+      <td style="font-weight:700;color:var(--gold);">${fa(c.rate)}/mo</td>
+      <td style="font-weight:700;color:${c.balance>0?'var(--red)':'var(--green)'};">${fa(c.balance)}</td>
+      <td>${sb(c)}${isBlocked(c)?'<span class="badge br" style="margin-left:4px;font-size:10px;">BLOCKED</span>':''}</td>
+      <td><div class="sc-row"><div class="sc-track"><div class="sc-fill" style="width:${c.score}%;background:${sc(c.score)};"></div></div><span style="font-size:12px;font-weight:700;color:${sc(c.score)};width:24px;text-align:right;">${c.score}</span></div></td>
+      <td style="font-size:11px;color:var(--g2);">${c.pausedWks}w · ${pr}</td>
+      <td>${pmb(c.pm)}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button class="btn btn-green btn-xs" onclick="openPayM(${c.id})">Pay</button>
+        ${!c.paused?`<button class="btn btn-orange btn-xs" onclick="openPauseM(${c.id})">⏸</button>`:`<button class="btn btn-blue btn-xs" onclick="doResume(${c.id})">▶</button>`}
+        <button class="btn btn-ghost btn-xs" onclick="openRepM(${c.id})">🏍</button>
+        <button class="btn btn-ghost btn-xs" onclick="openMaintM(${c.id})">🔧</button>
+        <button class="btn btn-red btn-xs" onclick="openCxM(${c.id})">✕</button>
+      </div></td>
+    </tr>`;}).join('')||'<tr><td colspan="10" class="empty">No clients found</td></tr>';
+}
+
+function calcMotoProfit(){
+  return motos.map(m=>{
+
+    // INCOME: resolve by clientId only — migration guarantees every payment has one
+    const income=payments.reduce((s,p)=>{
+      const c=clients.find(x=>x.id===p.clientId);
+      return (c&&c.moto===m.id)?s+p.amount:s;
+    },0);
+
+    // LATE FEES: from clients currently assigned to this moto
+    const clientsForMoto=clients.filter(c=>c.moto===m.id);
+    const lateFees=clientsForMoto.reduce((s,c)=>s+(c.lateFees||0),0);
+
+    // EXPENSES: from expenses[] matched by moto id
+    const expCost=expenses
+      .filter(e=>e.moto===m.id)
+      .reduce((s,e)=>s+e.cost,0);
+
+    // PARTS: from parts[] matched by moto id
+    const partsCost=parts
+      .filter(p=>p.moto===m.id)
+      .reduce((s,p)=>s+p.cost,0);
+
+    const totalExp=parseFloat((expCost+partsCost).toFixed(2));
+    const net=parseFloat((income+lateFees-totalExp).toFixed(2));
+
+    // active client label
+    const activeClient=clientsForMoto.find(c=>c.status!=='cancelled');
+
+    return {m,income,lateFees,totalExp,net,clientName:activeClient?activeClient.name:'—'};
+  })
+  .sort((a,b)=>b.net-a.net); // highest profit first
+}
+
+function rInv(){
+  const av2=motos.filter(m=>m.status==='Available').length,rn=motos.filter(m=>m.status==='Rented').length,mn=motos.filter(m=>m.status==='Maintenance').length;
+  document.getElementById('inv-kpi').innerHTML=`<div class="kpi kb"><div class="kpi-lbl">Total Fleet</div><div class="kpi-val">${motos.length}</div></div><div class="kpi kgr"><div class="kpi-lbl">Available</div><div class="kpi-val">${av2}</div></div><div class="kpi kg"><div class="kpi-lbl">Rented</div><div class="kpi-val">${rn}</div></div><div class="kpi kr"><div class="kpi-lbl">Maintenance</div><div class="kpi-val">${mn}</div></div>`;
+  const sc2={Available:'bg',Rented:'bgo',Maintenance:'br'};
+  document.getElementById('moto-grid').innerHTML=motos.map(m=>{
+    const eff=calcEfficiency(m.id);
+    const effBadge=eff&&eff.label!=='No Data'?`<span class="badge ${eff.cls}" style="margin-left:5px;font-size:10px;">${eff.label}</span>`:'';
+    return`<div class="moto-card"><div style="font-size:15px;font-weight:800;color:var(--w);margin-bottom:3px;">${m.id}</div><div style="font-size:11px;color:var(--g2);margin-bottom:9px;">🪪 ${m.plate} · ${m.year}</div><span class="badge ${sc2[m.status]||'bgr'}"><span class="bdot"></span>${m.status}</span>${effBadge}</div>`;
+  }).join('');
+  document.getElementById('parts-tbody').innerHTML=parts.map(p=>`<tr><td>${p.name}</td><td style="color:var(--g2);font-size:12px;">${p.moto}</td><td style="color:var(--gold);font-weight:600;">${fa(p.cost)}</td><td style="color:var(--g2);font-size:12px;">${fd(p.date)}</td><td style="color:var(--g2);font-size:12px;">${p.supplier}</td></tr>`).join('');
+
+  // profit overview table
+  const profitData=calcMotoProfit();
+  document.getElementById('moto-profit-tbody').innerHTML=profitData.map(({m,income,lateFees,totalExp,net,clientName})=>{
+    const netColor=net>0?'var(--green)':'var(--red)';
+    // rating badge
+    let ratingBadge;
+    if(net>300)       ratingBadge='<span class="badge bg"><span class="bdot"></span>High Profit</span>';
+    else if(net>=0)   ratingBadge='<span class="badge bgo"><span class="bdot"></span>Low Profit</span>';
+    else              ratingBadge='<span class="badge br"><span class="bdot"></span>Loss</span>';
+    return`<tr>
+      <td><strong>${m.id}</strong></td>
+      <td style="font-size:12px;color:var(--g2);">${m.plate}</td>
+      <td style="font-size:12px;color:var(--g1);">${clientName}</td>
+      <td style="font-weight:600;color:var(--green);">${fa(income)}</td>
+      <td style="color:var(--orange);">${fa(lateFees)}</td>
+      <td style="color:var(--red);">-${fa(totalExp)}</td>
+      <td style="font-weight:800;color:${netColor};font-size:14px;">${net>=0?'+':''}${fa(net)}</td>
+      <td>${ratingBadge}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="8" class="empty">No data available</td></tr>';
+}
+
+function rBookings(){
+  const sc2={Confirmed:'bg',Pending:'bgo',Cancelled:'br'};
+  document.getElementById('bk-tbody').innerHTML=bookings.map(b=>{
+    // resolve client name from clientId (fall back to legacy b.client string)
+    const cl=clients.find(c=>c.id===b.clientId);
+    const clientDisplay=cl?cl.name+(cl.idNumber?' · '+cl.idNumber:''):(b.client||'—');
+    return`<tr><td style="font-weight:700;color:var(--gold);">${b.id}</td>
+      <td>${clientDisplay}</td>
+      <td style="color:var(--g2);">🏍 ${b.moto}</td>
+      <td style="color:var(--g2);font-size:12px;">${fd(b.start)}</td>
+      <td style="color:var(--g2);">${b.duration}mo</td>
+      <td style="font-weight:700;color:var(--green);">${fa(b.amount)}</td>
+      <td><span class="badge ${sc2[b.status]||'bgr'}"><span class="bdot"></span>${b.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function rFin(fin){
+  document.getElementById('fin-kpi').innerHTML=`<div class="kpi kgr"><div class="kpi-lbl">Total Income</div><div class="kpi-val">${fa(fin.gross)}</div><div class="kpi-meta up">${payments.length} payments</div></div><div class="kpi kr"><div class="kpi-lbl">Expenses</div><div class="kpi-val">${fa(fin.biz)}</div></div><div class="kpi kg"><div class="kpi-lbl">Net Profit</div><div class="kpi-val">${fa(fin.net)}</div><div class="kpi-meta up">${fin.mg}% margin</div></div><div class="kpi kb"><div class="kpi-lbl">Outstanding</div><div class="kpi-val">${fa(clients.reduce((s,c)=>s+c.balance,0))}</div></div>`;
+  const cli=expenses.filter(e=>e.assign==='client').reduce((s,e)=>s+e.cost,0);
+  document.getElementById('fin-sum').innerHTML=`<div class="sum-row"><span class="sum-lbl">Payments Collected</span><span class="sum-val" style="color:var(--green);">${fa(fin.inc)}</span></div><div class="sum-row"><span class="sum-lbl">Late Fee Income</span><span class="sum-val" style="color:var(--orange);">${fa(fin.lf)}</span></div><div class="sum-row"><span class="sum-lbl">Business Expenses</span><span class="sum-val" style="color:var(--red);">-${fa(fin.biz)}</span></div><div class="sum-row"><span class="sum-lbl">Client-Charged Maint.</span><span class="sum-val" style="color:var(--green);">+${fa(cli)}</span></div><div class="divider"></div><div class="sum-row"><span class="sum-lbl" style="font-weight:700;">Net Profit</span><span class="sum-val" style="color:var(--gold);font-size:15px;">${fa(fin.net)}</span></div>`;
+  const pmMap={'Cash':0,'Mobile Money':0,'Bank Transfer':0};
+  payments.forEach(p=>{pmMap[p.method]=(pmMap[p.method]||0)+p.amount;});
+  const tot=fin.gross||1;
+  const pmIco={'Cash':'💵','Mobile Money':'📱','Bank Transfer':'🏦'};
+  document.getElementById('fin-pm').innerHTML=Object.entries(pmMap).map(([k,v])=>`<div class="sum-row"><span class="sum-lbl">${pmIco[k]||''} ${k}</span><div style="display:flex;align-items:center;gap:9px;"><div class="sc-track" style="width:70px;"><div class="sc-fill" style="width:${Math.round(v/tot*100)}%;background:var(--gold);"></div></div><span class="sum-val" style="color:var(--green);">${fa(v)}</span></div></div>`).join('');
+  document.getElementById('pay-tbody').innerHTML=[...payments].reverse().map(p=>`<tr><td style="color:var(--g2);font-size:12px;">${fd(p.date)}</td><td><strong>${p.client}</strong></td><td><span class="badge ${p.type==='Full'?'bg':'bgo'}">${p.type}</span></td><td>${pmb(p.method)}</td><td style="font-weight:700;color:var(--green);">+${fa(p.amount)}</td><td style="color:var(--g2);font-size:12px;">${p.note||'—'}</td><td style="font-weight:600;color:${p.balAfter==null?'var(--g2)':p.balAfter>0?'var(--orange)':'var(--green)'};">${p.balAfter==null?'—':fa(p.balAfter)}</td></tr>`).join('');
+}
+
+function rRpts(fin){
+  document.getElementById('rpt-kpi').innerHTML=`<div class="kpi kgr"><div class="kpi-lbl">Collected</div><div class="kpi-val">${fa(fin.gross)}</div></div><div class="kpi kr"><div class="kpi-lbl">Expenses</div><div class="kpi-val">${fa(fin.biz)}</div></div><div class="kpi kg"><div class="kpi-lbl">Profit</div><div class="kpi-val">${fa(fin.net)}</div></div><div class="kpi kb"><div class="kpi-lbl">Margin</div><div class="kpi-val">${fin.mg}%</div></div>`;
+  const tot2=clients.reduce((s,c)=>s+c.balance,0);
+  document.getElementById('rpt-sum').innerHTML=`<div class="sum-row"><span class="sum-lbl">MQ Total Income</span><span class="sum-val" style="color:var(--green);">${fa(fin.gross)}</span></div><div class="sum-row"><span class="sum-lbl">Outstanding</span><span class="sum-val" style="color:var(--red);">${fa(tot2)}</span></div><div class="sum-row"><span class="sum-lbl">Late Fees</span><span class="sum-val" style="color:var(--orange);">${fa(fin.lf)}</span></div><div class="sum-row"><span class="sum-lbl">Expenses</span><span class="sum-val" style="color:var(--red);">-${fa(fin.biz)}</span></div><div class="divider"></div><div class="sum-row"><span class="sum-lbl" style="font-weight:700;">Net Profit</span><span class="sum-val" style="color:var(--gold);font-size:15px;">${fa(fin.net)}</span></div>`;
+  document.getElementById('rpt-cl').innerHTML=[...clients].sort((a,b)=>b.score-a.score).map(c=>`<div class="sum-row"><span class="sum-lbl">${c.name}${c.idNumber?'<span style="font-size:10px;color:var(--g2);margin-left:6px;">'+c.idNumber+'</span>':''}</span><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--g2);">${fa(c.rate)}/mo</span><span style="font-weight:700;color:${sc(c.score)};font-size:13px;">${c.score}</span></div></div>`).join('');
+  document.getElementById('rpt-del').innerHTML=clients.map(c=>`<tr><td><strong>${c.name}</strong></td><td style="color:var(--green);">${c.onTime}</td><td style="color:${c.late>0?'var(--red)':'var(--g2)'};">${c.late}</td><td style="color:var(--g2);">${c.late>0?Math.floor(Math.random()*10+3)+'d':'—'}</td><td style="color:var(--orange);">${fa(c.lateFees)}</td><td style="font-weight:700;color:${sc(c.score)};">${c.score}</td></tr>`).join('');
+  rRptsExtended(fin);
+}
+
+function rRptsExtended(fin){
+  // ── FINANCING SUMMARY ──
+  const outstandingBal=clients.reduce((s,c)=>s+c.balance,0);
+  document.getElementById('rpt-fin-sum').innerHTML=`
+    <div class="sum-row"><span class="sum-lbl">Financing Income</span><span class="sum-val" style="color:var(--green);">${fa(fin.finInc)}</span></div>
+    <div class="sum-row"><span class="sum-lbl">Late Fees</span><span class="sum-val" style="color:var(--orange);">${fa(fin.lf)}</span></div>
+    <div class="sum-row"><span class="sum-lbl">Outstanding Balance</span><span class="sum-val" style="color:var(--red);">${fa(outstandingBal)}</span></div>
+    <div class="divider"></div>
+    <div class="sum-row"><span class="sum-lbl" style="font-weight:700;">Total Financing</span><span class="sum-val" style="color:var(--gold);font-size:15px;">${fa(fin.finInc+fin.lf)}</span></div>`;
+
+  // ── MAINTENANCE SUMMARY ──
+  const maintIncome=fin.maintInc;
+  const maintExpenses=expenses
+    .filter(e=>e.desc.startsWith('Parts')||e.desc.startsWith('Labor'))
+    .reduce((s,e)=>s+e.cost,0);
+  const maintNet=parseFloat((maintIncome-maintExpenses).toFixed(2));
+  document.getElementById('rpt-maint-sum').innerHTML=`
+    <div class="sum-row"><span class="sum-lbl">Maintenance Income</span><span class="sum-val" style="color:var(--green);">${fa(maintIncome)}</span></div>
+    <div class="sum-row"><span class="sum-lbl">Maintenance Expenses</span><span class="sum-val" style="color:var(--red);">-${fa(maintExpenses)}</span></div>
+    <div class="divider"></div>
+    <div class="sum-row"><span class="sum-lbl" style="font-weight:700;">Net Maintenance Profit</span><span class="sum-val" style="color:${maintNet>=0?'var(--gold)':'var(--red)'};font-size:15px;">${fa(maintNet)}</span></div>`;
+
+  // ── MOTORCYCLE PROFITABILITY SUMMARY ──
+  const mp=calcMotoProfit();
+  if(!mp.length){
+    document.getElementById('rpt-moto-sum').innerHTML='<div class="empty">No fleet data yet</div>';
+    return;
+  }
+  const best=mp[0];
+  const worst=mp[mp.length-1];
+  document.getElementById('rpt-moto-sum').innerHTML=`
+    <div class="g2" style="margin:0;">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--g2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Best Motorcycle</div>
+        <div class="sum-row"><span class="sum-lbl">Model</span><span class="sum-val" style="color:var(--w);">${best.m.id}</span></div>
+        <div class="sum-row"><span class="sum-lbl">Income</span><span class="sum-val" style="color:var(--green);">${fa(best.income)}</span></div>
+        <div class="sum-row"><span class="sum-lbl">Expenses</span><span class="sum-val" style="color:var(--red);">-${fa(best.totalExp)}</span></div>
+        <div class="sum-row"><span class="sum-lbl" style="font-weight:700;">Net Profit</span><span class="sum-val" style="color:var(--gold);font-size:14px;">+${fa(best.net)}</span></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--g2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Worst Motorcycle</div>
+        <div class="sum-row"><span class="sum-lbl">Model</span><span class="sum-val" style="color:var(--w);">${worst.m.id}</span></div>
+        <div class="sum-row"><span class="sum-lbl">Income</span><span class="sum-val" style="color:var(--green);">${fa(worst.income)}</span></div>
+        <div class="sum-row"><span class="sum-lbl">Expenses</span><span class="sum-val" style="color:var(--red);">-${fa(worst.totalExp)}</span></div>
+        <div class="sum-row"><span class="sum-lbl" style="font-weight:700;">Net Profit</span><span class="sum-val" style="color:${worst.net>=0?'var(--gold)':'var(--red)'};font-size:14px;">${fa(worst.net)}</span></div>
+      </div>
+    </div>`;
+}
+
+function rMaint(){
+  const biz=expenses.filter(e=>e.desc.startsWith('Parts')||e.desc.startsWith('Labor')).reduce((s,e)=>s+e.cost,0);
+  const cli=expenses.filter(e=>e.assign==='client').reduce((s,e)=>s+e.cost,0);
+  // labor income: payments of type 'Maintenance Income'
+  const laborInc=payments.filter(p=>p.type==='Maintenance Income').reduce((s,p)=>s+p.amount,0);
+  document.getElementById('maint-kpi').innerHTML=`
+    <div class="kpi kb"><div class="kpi-lbl">Records</div><div class="kpi-val">${expenses.length}</div></div>
+    <div class="kpi kr"><div class="kpi-lbl">Parts Cost</div><div class="kpi-val">${fa(biz)}</div></div>
+    <div class="kpi kgr"><div class="kpi-lbl">Labor Income</div><div class="kpi-val">${fa(laborInc)}</div></div>
+    <div class="kpi kg"><div class="kpi-lbl">Client Debt</div><div class="kpi-val">${fa(cli)}</div></div>`;
+  document.getElementById('maint-tbody').innerHTML=expenses.map(e=>{
+    // resolve client name from clientId or legacy name string
+    const cl=e.clientId?clients.find(x=>x.id===e.clientId):null;
+    const clDisplay=cl?cl.name:(e.client||'—');
+    const assignBadge=e.assign==='business'
+      ?'<span class="badge br">Expense</span>'
+      :'<span class="badge bo">Client Debt</span>';
+    return`<tr>
+      <td style="font-size:12px;color:var(--g2);">${fd(e.date)}</td>
+      <td style="color:var(--g2);">🏍 ${e.moto||'—'}</td>
+      <td>${e.desc}</td>
+      <td style="font-weight:700;color:${e.assign==='business'?'var(--red)':'var(--orange)'};">${fa(e.cost)}</td>
+      <td>${assignBadge}</td>
+      <td style="font-size:12px;color:var(--g2);">${clDisplay}</td>
+    </tr>`;
+  }).join('');
+}
+
+function rLog(){
+  document.getElementById('log-ct').textContent=actLog.length+' events';
+  const tc={pay:'var(--green)',create:'var(--blue)',pause:'var(--orange)',penalty:'var(--red)',maint:'var(--g2)',resume:'var(--gold)',cancel:'var(--red)',replace:'var(--blue)'};
+  document.getElementById('act-log').innerHTML=[...actLog].reverse().map(l=>`<div class="log-item"><div class="logdot" style="background:${tc[l.type]||'var(--g2)'};"></div><div style="flex:1;"><div style="font-size:13px;">${l.action}</div><div style="font-size:11px;color:var(--g2);margin-top:2px;">by ${l.user}</div></div><div style="font-size:11px;color:var(--g2);white-space:nowrap;">${l.time}</div></div>`).join('');
+}
+
+function rNotif(fin){
+  const n=[];
+  clients.filter(c=>c.status==='overdue').forEach(c=>n.push({ico:'⚠',bg:'var(--red-bg)',txt:c.name+' payment overdue',t:'Action required'}));
+  clients.filter(c=>c.paused).forEach(c=>n.push({ico:'⏸',bg:'var(--orange-bg)',txt:c.name+"'s contract paused",t:'Resumes '+fd(c.pauseEnd)}));
+  if(n.length===0)n.push({ico:'✓',bg:'var(--green-bg)',txt:'All systems normal',t:'No alerts'});
+  document.getElementById('nc').textContent=n.length+' unread';
+  document.getElementById('nlist').innerHTML=n.map(x=>`<div class="n-item"><div class="n-ico" style="background:${x.bg};">${x.ico}</div><div><div class="n-txt">${x.txt}</div><div class="n-t">${x.t}</div></div></div>`).join('');
+}
+
+// ACTIONS
+function openPayM(id){
+  aId=id;const c=clients.find(x=>x.id===id);
+  document.getElementById('pay-title').textContent='Record Payment — '+c.name;
+  document.getElementById('pi-title').textContent=c.name+(c.idNumber?' · ID: '+c.idNumber:'');
+  document.getElementById('pi-body').textContent='Motorcycle: '+c.moto+' · Balance: '+fa(c.balance)+' · Rate: '+fa(c.rate)+'/mo';
+  document.getElementById('pay-amt').value=c.balance;
+  document.getElementById('pay-note').value='';
+  openM('pay');
+}
+function recordPay(){
+  try{
+    // ── locate client ──
+    const c=clients.find(x=>x.id===aId);
+    if(!c){toast('Client not found','red');return;}
+
+    // ── read & validate inputs ──
+    const rawAmt=document.getElementById('pay-amt').value.trim();
+    const note=document.getElementById('pay-note').value.trim();
+    if(rawAmt===''){toast('Enter a payment amount','red');return;}
+    const amt=parseFloat(rawAmt);
+    if(isNaN(amt)||amt<=0){toast('Amount must be a positive number','red');return;}
+    if(amt>parseFloat(c.balance.toFixed(2))+0.01){
+      toast('Amount ('+fa(amt)+') exceeds balance of '+fa(c.balance),'red');return;
+    }
+
+    // ── atomic snapshot — only mutate after all validation passes ──
+    const wasOv=c.status==='overdue';
+    const newBalance=parseFloat(Math.max(0,c.balance-amt).toFixed(2));
+
+    // ── scoring ──
+    const newScore=wasOv
+      ? Math.max(0,c.score-cfg.penalty)
+      : Math.min(100,c.score+cfg.bonus);
+    const newOnTime=wasOv?c.onTime:c.onTime+1;
+    const newLate=wasOv?c.late+1:c.late;
+
+    // ── determine new status ──
+    const newStatus=newBalance===0?'paid':'partial';
+    const payType=newBalance===0?'Full':'Partial';
+
+    // ── commit all mutations at once ──
+    c.balance=newBalance;
+    c.lastPay=td();
+    c.pm=selPM2v;
+    c.score=newScore;
+    c.onTime=newOnTime;
+    c.late=newLate;
+    c.status=newStatus;
+    // clear overdue flags so penalty won't re-fire after payment
+    if(wasOv){c.penaltyApplied=false;c.penaltyCycle=null;}
+
+    payments.push({
+      date:td(),clientId:c.id,client:c.name,type:payType,
+      category:'financing',
+      method:selPM2v,amount:amt,
+      note:note||payType+' payment',balAfter:c.balance
+    });
+    logAct('Payment '+fa(amt)+' ('+payType+') for '+c.name,'Admin','pay');
+
+    // auto-reset to active next cycle (capture id, not reference)
+    if(newStatus==='paid'){
+      const paidId=c.id;
+      setTimeout(()=>{
+        try{
+          const cl=clients.find(x=>x.id===paidId);
+          if(cl&&cl.status==='paid'){
+            cl.balance=cl.rate;cl.status='active';
+            lsSave();render();
+          }
+        }catch(e){console.warn('MQ: auto-reset error',e);}
+      },1500);
+    }
+
+    closeM('pay');
+    const msg='✓ '+fa(amt)+' recorded for '+c.name+(c.balance>0?' · Remaining: '+fa(c.balance):'');
+    toast(msg,'green');
+    render();
+
+  }catch(e){
+    console.error('MQ: recordPay error',e);
+    toast('Payment failed — please try again','red');
+  }
+}
+function openPauseM(id){
+  aId=id;const c=clients.find(x=>x.id===id);
+  document.getElementById('ps-name').textContent=c.name;
+  document.getElementById('ps-body').textContent='Total: '+c.pausedWks+' wks used · Limit: '+cfg.totalPause+' wks';
+  openM('pause');
+}
+function doPause(){
+  try{
+    const c=clients.find(x=>x.id===aId);
+    if(!c){toast('Client not found','red');return;}
+    const wks=parseFloat(document.getElementById('ps-wks').value);
+    if(isNaN(wks)||wks<=0){toast('Enter a valid duration','red');return;}
+    if(wks>cfg.maxPause){toast('Exceeds max pause of '+cfg.maxPause+' wk(s)','red');return;}
+    if(c.pausedWks+wks>cfg.totalPause){
+      toast('Would exceed total pause limit of '+cfg.totalPause+' wks','red');return;
+    }
+    const rsn=document.getElementById('ps-rsn').value.trim();
+    c.paused=true;
+    c.pausedWks=parseFloat((c.pausedWks+wks).toFixed(2));
+    const e=new Date();e.setDate(e.getDate()+Math.round(wks*7));
+    c.pauseEnd=e.toISOString().slice(0,10);
+    logAct('Contract paused for '+c.name+' ('+wks+' wks)'+(rsn?' — '+rsn:''),'Admin','pause');
+    const remaining=cfg.totalPause-c.pausedWks;
+    if(remaining<=0) toast('⚠ Pause limit reached for '+c.name,'orange');
+    else toast('⏸ Paused until '+fd(c.pauseEnd)+' · '+remaining.toFixed(1)+' wks remaining','orange');
+    closeM('pause');render();
+  }catch(e){
+    console.error('MQ: doPause error',e);
+    toast('Pause failed — please try again','red');
+  }
+}
+function doResume(id){
+  const c=clients.find(x=>x.id===id);c.paused=false;c.pauseEnd=null;
+  logAct('Contract resumed for '+c.name,'Admin','resume');
+  toast('▶ Contract resumed for '+c.name,'green');render();
+}
+function openCxM(id){
+  aId=id;const c=clients.find(x=>x.id===id);
+  const ud=c.days*cfg.usageRate;
+  document.getElementById('cx-maint').value=cfg.maintFee;
+  document.getElementById('cx-break').innerHTML=`<div class="sum-row"><span class="sum-lbl">Outstanding Balance</span><span class="sum-val" style="color:var(--red);">${fa(c.balance)}</span></div><div class="sum-row"><span class="sum-lbl">Cancellation Fee</span><span class="sum-val" style="color:var(--red);">${fa(cfg.cancelFee)}</span></div><div class="sum-row"><span class="sum-lbl">Maintenance (est.)</span><span class="sum-val" style="color:var(--orange);">${fa(cfg.maintFee)}</span></div><div class="sum-row"><span class="sum-lbl">Usage Deduction (${c.days}d)</span><span class="sum-val" style="color:var(--green);">-${fa(ud)}</span></div><div class="sum-row"><span class="sum-lbl" style="font-weight:700;">Final Settlement</span><span class="sum-val" style="color:var(--gold);font-size:15px;">${fa(Math.max(0,c.balance+cfg.cancelFee+cfg.maintFee-ud))}</span></div>`;
+  openM('cancel');
+}
+function doCancel(){
+  try{
+    const c=clients.find(x=>x.id===aId);
+    if(!c){toast('Client not found','red');return;}
+    if(c.status==='cancelled'){toast('Contract already cancelled','red');return;}
+    const maint=parseFloat(document.getElementById('cx-maint').value);
+    if(isNaN(maint)||maint<0){toast('Enter a valid maintenance cost (0 or more)','red');return;}
+    const assign=document.getElementById('cx-assign').value;
+    const ud=parseFloat((c.days*cfg.usageRate).toFixed(2));
+    const cancelFee=parseFloat(cfg.cancelFee.toFixed(2));
+    // compute final balance
+    let finalBal=parseFloat((c.balance+cancelFee).toFixed(2));
+    if(assign==='client'){
+      finalBal=parseFloat((finalBal+maint).toFixed(2));
+    } else {
+      expenses.push({date:td(),desc:'Cancellation maintenance',moto:c.moto,cost:maint,assign:'business',client:null});
+    }
+    finalBal=parseFloat(Math.max(0,finalBal-ud).toFixed(2));
+    // commit
+    c.balance=finalBal;
+    c.status='cancelled';
+    c.paused=false;
+    c.pauseEnd=null;
+    payments.push({date:td(),clientId:c.id,client:c.name,type:'Cancellation',method:'—',amount:cancelFee,note:'Contract cancelled',balAfter:c.balance});
+    logAct('Contract cancelled for '+c.name+'. Final: '+fa(c.balance),'Admin','cancel');
+    closeM('cancel');
+    toast('Contract cancelled. Final settlement: '+fa(c.balance),'red');
+    render();
+  }catch(e){
+    console.error('MQ: doCancel error',e);
+    toast('Cancellation failed — please try again','red');
+  }
+}
+function openRepM(id){
+  aId=id;const c=clients.find(x=>x.id===id);
+  document.getElementById('rep-cl').textContent=c.name;
+  document.getElementById('rep-inf').textContent='Current: '+c.moto+' · Balance transfers: '+fa(c.balance);
+  document.getElementById('rep-rate').value=c.rate;
+  openM('replace');
+}
+function doReplace(){
+  try{
+    const c=clients.find(x=>x.id===aId);
+    if(!c){toast('Client not found','red');return;}
+    const nm=document.getElementById('rep-moto').value.trim();
+    const nr=parseFloat(document.getElementById('rep-rate').value);
+    if(!nm){toast('Enter a motorcycle ID','red');return;}
+    if(isNaN(nr)||nr<=0){toast('Enter a valid monthly rate','red');return;}
+    const old=c.moto;
+    c.moto=nm;
+    c.rate=nr;
+    c.status=c.status==='cancelled'?'active':c.status;
+    logAct('Moto replaced for '+c.name+': '+old+' → '+nm,'Admin','replace');
+    closeM('replace');
+    toast('🏍 '+old+' → '+nm+'. Balance '+fa(c.balance)+' transferred.','green');
+    render();
+  }catch(e){
+    console.error('MQ: doReplace error',e);
+    toast('Replacement failed — please try again','red');
+  }
+}
+function openMaintM(id){
+  aId=id;
+  const c=id?clients.find(x=>x.id===id):null;
+  // populate client dropdown using clientId as value
+  const sel=document.getElementById('mn-cl');
+  sel.innerHTML=clients.filter(x=>x.status!=='cancelled')
+    .map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${x.name}${x.idNumber?' ('+x.idNumber+')':''}</option>`).join('');
+  if(c) document.getElementById('mn-moto').value=c.moto;
+  // reset form fields
+  document.getElementById('mn-type').value='internal';
+  document.getElementById('mn-paymode').value='paid';
+  document.getElementById('mn-cost').value='0';
+  document.getElementById('mn-labor').value='0';
+  document.getElementById('mn-desc').value='';
+  toggleMnType();
+  openM('maintenance');
+}
+function toggleMnType(){
+  const type=document.getElementById('mn-type').value;
+  const pmWrap=document.getElementById('mn-pm-wrap');
+  const clWrap=document.getElementById('mn-cl-wrap');
+  if(type==='external'){
+    pmWrap.style.display='none';       // external: always paid, no debt
+    clWrap.style.display='none';       // external: no client selector
+    document.getElementById('mn-paymode').value='paid';
+  } else {
+    pmWrap.style.display='block';
+    clWrap.style.display='block';
+  }
+}
+function doMaintenance(){
+  try{
+    const desc     =document.getElementById('mn-desc').value.trim();
+    const moto     =document.getElementById('mn-moto').value.trim();
+    const rawCost  =document.getElementById('mn-cost').value.trim();
+    const rawLabor =document.getElementById('mn-labor').value.trim();
+    const type     =document.getElementById('mn-type').value;        // internal | external
+    const payMode  =type==='external'?'paid':document.getElementById('mn-paymode').value; // paid | debt
+    const clientId =parseInt(document.getElementById('mn-cl').value)||null;
+
+    if(!desc){toast('Enter a description','red');return;}
+    if(!moto){toast('Enter a motorcycle ID','red');return;}
+
+    const partsCost=parseFloat(rawCost)||0;
+    const laborAmt =parseFloat(rawLabor)||0;
+    if(partsCost<0||laborAmt<0){toast('Costs cannot be negative','red');return;}
+
+    const cl=clientId?clients.find(x=>x.id===clientId):null;
+
+    // ── PARTS COST ──
+    if(partsCost>0){
+      if(type==='external'){
+        // External: business buys parts AND charges customer → record BOTH expense and income
+        expenses.push({
+          date:td(),desc:'Parts: '+desc,moto,cost:partsCost,
+          assign:'business',clientId:null,client:null
+        });
+        payments.push({
+          date:td(),clientId:null,client:null,
+          type:'Parts Income',category:'maintenance',
+          method:'Cash',amount:partsCost,
+          note:'Parts: '+desc+' (external)',balAfter:null
+        });
+      } else if(payMode==='debt'){
+        // Internal + debt: business absorbs cost, client owes it
+        expenses.push({
+          date:td(),desc:'Parts: '+desc,moto,cost:partsCost,
+          assign:'client',clientId:clientId||null,client:cl?cl.name:null
+        });
+        if(cl){
+          cl.balance=parseFloat((cl.balance+partsCost).toFixed(2));
+          if(cl.status==='paid'||cl.status==='active') cl.status='partial';
+        }
+      } else if(payMode==='paid'){
+        // Internal + paid: record parts as business expense AND as client-paid income
+        expenses.push({
+          date:td(),
+          desc:'Parts: '+desc,
+          moto,
+          cost:partsCost,
+          assign:'business',
+          clientId:null,
+          client:null
+        });
+        payments.push({
+          date:td(),
+          clientId:clientId||null,
+          client:cl?cl.name:null,
+          type:'Parts Income',
+          category:'maintenance',
+          method:'Cash',
+          amount:partsCost,
+          note:'Parts: '+desc+' (internal paid)',
+          balAfter:null
+        });
+      }
+    }
+
+    // ── LABOR / SERVICE CHARGE → income if paid ──
+    if(laborAmt>0){
+      if(payMode==='paid'){
+        // FIX 2+3: add category:'maintenance' to separate from financing payments
+        // FIX 4: external → clientId null, client null (not 'External' string)
+        payments.push({
+          date:td(),
+          clientId: type==='internal'?(clientId||null):null,
+          client:   type==='internal'&&cl?cl.name:null,
+          type:'Maintenance Income',
+          category:'maintenance',                           // FIX 2: category field
+          method:'Cash',
+          amount:laborAmt,
+          note:'Labor: '+desc+(type==='external'?' (external)':''),
+          balAfter: cl?cl.balance:null                      // FIX 5: null shown as — in UI
+        });
+      } else {
+        // debt: add labor to client balance
+        if(cl){
+          cl.balance=parseFloat((cl.balance+laborAmt).toFixed(2));
+          if(cl.status==='paid'||cl.status==='active') cl.status='partial';
+        }
+        expenses.push({
+          date:td(),desc:'Labor (debt): '+desc,moto,cost:laborAmt,
+          assign:'client',
+          clientId:clientId||null,
+          client:cl?cl.name:null
+        });
+      }
+    }
+
+    const summary=fa(partsCost)+' parts'+(laborAmt?' + '+fa(laborAmt)+' labor':'');
+    logAct('Maintenance: '+desc+' '+summary+(cl?' → '+cl.name:''),'Admin','maint');
+    closeM('maintenance');
+    toast('🔧 '+summary+' logged · '+type+(payMode==='debt'?' (debt)':' (paid)'),'orange');
+    render();
+  }catch(e){
+    console.error('MQ: doMaintenance error',e);
+    toast('Maintenance log failed — please try again','red');
+  }
+}
+function addClient(){
+  try{
+    const name    =document.getElementById('nc-name').value.trim();
+    let   idNumber=document.getElementById('nc-idnum').value.trim();
+    const phone   =document.getElementById('nc-phone').value.trim();
+    const moto    =document.getElementById('nc-moto').value.trim();
+    const rawRate =document.getElementById('nc-rate').value.trim();
+    const start   =document.getElementById('nc-start').value||td();
+    const rawBal  =document.getElementById('nc-bal').value.trim();
+
+    // normalize
+    idNumber=idNumber.toUpperCase();
+
+    // validation
+    if(!name){toast('Client name is required','red');return;}
+    if(!idNumber){alert('ID Number is required');return;}
+    if(clients.some(c=>c.idNumber===idNumber)){alert('ID already exists');return;}
+    if(!moto){toast('Enter motorcycle ID','red');return;}
+    const rate=parseFloat(rawRate);
+    if(isNaN(rate)||rate<=0){toast('Enter a valid monthly rate','red');return;}
+    const bal=rawBal!==''?parseFloat(rawBal):rate;
+    if(isNaN(bal)||bal<0){toast('Initial balance cannot be negative','red');return;}
+    const motoInUse=clients.find(c=>c.moto===moto&&c.status!=='cancelled');
+    if(motoInUse){toast('Motorcycle '+moto+' already in an active contract','red');return;}
+
+    const nid=clients.length>0?Math.max(...clients.map(c=>c.id))+1:1;
+    clients.push({
+      id:nid,name,idNumber,phone,moto,rate,balance:bal,status:'active',
+      score:70,pausedWks:0,start,lastPay:null,paused:false,pauseEnd:null,
+      days:0,lateFees:0,onTime:0,late:0,pm:selPMv,penaltyApplied:false,penaltyCycle:null,overdueCount:0
+    });
+    logAct('New contract created for '+name+' (ID: '+idNumber+')','Admin','create');
+    closeM('add-client');
+    toast('✓ Contract created for '+name,'green');
+    render();
+  }catch(e){
+    console.error('MQ: addClient error',e);
+    toast('Could not create contract — please try again','red');
+  }
+}
+function doAddMoto(){
+  try{
+    const m=document.getElementById('nm-model').value.trim();
+    const p=document.getElementById('nm-plate').value.trim();
+    if(!m){toast('Enter motorcycle model/ID','red');return;}
+    if(!p){toast('Enter plate number','red');return;}
+    if(motos.find(x=>x.id===m)){toast('Motorcycle '+m+' already exists','red');return;}
+    motos.push({id:m,plate:p,year:parseInt(document.getElementById('nm-year').value)||2024,status:document.getElementById('nm-stat').value});
+    closeM('add-moto');toast('🏍 '+m+' added to fleet','green');render();
+  }catch(e){console.error('MQ: doAddMoto error',e);toast('Failed to add motorcycle','red');}
+}
+function openBookingModal(){
+  // populate client dropdown with active clients
+  const sel=document.getElementById('bk-cl');
+  sel.innerHTML='<option value="">— Select client —</option>'+
+    clients.filter(c=>c.status!=='cancelled')
+      .map(c=>`<option value="${c.id}">${c.name}${c.idNumber?' ('+c.idNumber+')':''}</option>`)
+      .join('');
+  openM('add-booking');
+}
+function doAddBooking(){
+  try{
+    const clientId=parseInt(document.getElementById('bk-cl').value);
+    const mt=document.getElementById('bk-moto').value.trim();
+    if(!clientId){toast('Select a client','red');return;}
+    if(!mt){toast('Enter motorcycle ID','red');return;}
+    const cl=clients.find(c=>c.id===clientId);
+    if(!cl){toast('Client not found','red');return;}
+    // block booking if client is overdue > 14 days
+    if(typeof isBlocked==='function'&&isBlocked(cl)){
+      toast('⛔ '+cl.name+' is BLOCKED (overdue >14 days). Settle balance first.','red');return;
+    }
+    const dur=parseInt(document.getElementById('bk-dur').value)||1;
+    const amt=parseFloat(document.getElementById('bk-amt').value)||0;
+    if(dur<=0){toast('Duration must be at least 1 month','red');return;}
+    if(amt<0){toast('Amount cannot be negative','red');return;}
+    const id='BK-'+(bookings.length+1).toString().padStart(3,'0');
+    bookings.push({id,clientId:cl.id,client:cl.name,moto:mt,start:document.getElementById('bk-start').value||td(),duration:dur,amount:amt,status:'Confirmed'});
+    closeM('add-booking');toast('✓ Booking '+id+' created for '+cl.name,'green');render();
+  }catch(e){console.error('MQ: doAddBooking error',e);toast('Failed to create booking','red');}
+}
+function doAddPart(){
+  try{
+    const n=document.getElementById('pt-name').value.trim();
+    const m=document.getElementById('pt-moto').value.trim();
+    if(!n){toast('Enter part name','red');return;}
+    if(!m){toast('Enter motorcycle ID','red');return;}
+    const cost=parseFloat(document.getElementById('pt-cost').value)||0;
+    if(cost<0){toast('Cost cannot be negative','red');return;}
+    parts.push({name:n,moto:m,cost,date:td(),supplier:document.getElementById('pt-sup').value.trim()||'—'});
+    closeM('add-part');toast('✓ Part "'+n+'" logged','green');render();
+  }catch(e){console.error('MQ: doAddPart error',e);toast('Failed to log part','red');}
+}
+function saveCfg(){
+  cfg.feeType=document.getElementById('cfg-ft').value;
+  cfg.feeAmt=parseFloat(document.getElementById('cfg-fa').value)||25;
+  cfg.grace=parseFloat(document.getElementById('cfg-g').value)||3;
+  cfg.maxPause=parseFloat(document.getElementById('cfg-mp').value)||1;
+  cfg.totalPause=parseFloat(document.getElementById('cfg-tp').value)||3;
+  cfg.cancelFee=parseFloat(document.getElementById('cfg-cf').value)||150;
+  cfg.maintFee=parseFloat(document.getElementById('cfg-mf').value)||80;
+  cfg.usageRate=parseFloat(document.getElementById('cfg-ur').value)||5;
+  cfg.bonus=parseFloat(document.getElementById('cfg-bon').value)||5;
+  cfg.penalty=parseFloat(document.getElementById('cfg-pen').value)||10;
+  lsSave();
+  toast('⚙ Settings saved','green');
+}
+function doBackup(){document.getElementById('last-bk').textContent=new Date().toLocaleString();lsSave();toast('✓ Backup saved to localStorage','green');}
+function logAct(action,user,type){actLog.push({action,user,time:new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),type});}
+function exportRpt(){
+  const fin=calcFin();
+  const a=document.createElement('a');
+  a.href='data:text/plain,'+encodeURIComponent(['MQ — Smart Fleet Financing System','Report: '+new Date().toLocaleDateString(),'','Income: '+fa(fin.gross),'Expenses: '+fa(fin.biz),'Net Profit: '+fa(fin.net),'Margin: '+fin.mg+'%','','Active: '+fin.active+' | Overdue: '+fin.overdue+' | Paid: '+fin.paid].join('\n'));
+  a.download='MQ-Report-'+td()+'.txt';a.click();toast('↓ MQ Report downloaded','green');
+}
+function filterCl(v){rClients(v);}
+function switchRank(m,el){rankMode=m;document.querySelectorAll('.tabs .tab').forEach((t,i)=>t.classList.toggle('on',['best','worst'][i]===m));rRank();}
+function setPeriod(p,el){document.querySelectorAll('[id^=rp-]').forEach(b=>{b.style.background='';b.style.color='';});el.style.background='var(--s2)';el.style.color='var(--w)';render();}
+function gsearch(q){
+  if(!q.trim())return;
+  const found=clients.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.moto.toLowerCase().includes(q.toLowerCase()));
+  if(found.length){go('clients',document.querySelectorAll('.ni')[1]);document.getElementById('cl-tbody').innerHTML=found.map(c=>`<tr><td><strong>${c.name}</strong></td><td>${c.moto}</td><td>${fa(c.rate)}</td><td>${fa(c.balance)}</td><td>${sb(c)}</td><td>${c.score}</td><td>—</td><td>${pmb(c.pm)}</td><td><button class="btn btn-green btn-xs" onclick="openPayM(${c.id})">Pay</button></td></tr>`).join('');}
+}
+function go(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const pg=document.getElementById('pg-'+page);if(pg)pg.classList.add('on');
+  if(el)el.classList.add('on');
+  const titles={dashboard:'Dashboard',clients:'Clients',inventory:'Inventory',bookings:'Bookings',finance:'Finance',reports:'Reports',maintenance:'Maintenance',activity:'Activity Log',settings:'Settings'};
+  const subs={dashboard:'Real-time financial overview',clients:'Manage contracts & profiles',inventory:'Fleet & spare parts',bookings:'Reservations',finance:'Income, expenses & profit',reports:'MQ Analytics',maintenance:'Maintenance records',activity:'Full audit trail',settings:'System configuration'};
+  document.getElementById('tb-title').textContent=titles[page]||page;
+  document.getElementById('tb-sub').textContent=subs[page]||'';
+  render();
+}
+function openM(id){document.getElementById('m-'+id).classList.add('on');}
+function closeM(id){document.getElementById('m-'+id).classList.remove('on');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on');}));
+function toast(msg,type='green'){
+  const c={green:'var(--green)',red:'var(--red)',orange:'var(--orange)',blue:'var(--blue)'};
+  const a=document.getElementById('toast-area');
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<div class="tdot" style="background:${c[type]||c.green};"></div><span>${msg}</span>`;
+  a.appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),250);},3000);
+}
+function selPM(el,pm){selPMv=pm;document.querySelectorAll('#nc-pm .pmc').forEach(c=>c.classList.remove('on'));el.classList.add('on');}
+function selPM2(el,pm){selPM2v=pm;document.querySelectorAll('#pay-pm .pmc').forEach(c=>c.classList.remove('on'));el.classList.add('on');}
+function toggleNotif(){document.getElementById('np').classList.toggle('on');}
+document.addEventListener('click',e=>{const np=document.getElementById('np');if(np.classList.contains('on')&&!np.parentElement.contains(e.target))np.classList.remove('on');});
+
+document.getElementById('nc-start').value=td();
+migrateData();    // normalize all data on every load
+// Run migration unconditionally — function is safe to call every load
+// (only saves when it finds payments still missing clientId)
+migratePayments();
+// Load saved cfg values into settings form on startup
+(function applyCfgToForm(){
+  const map={
+    'cfg-ft':'feeType','cfg-fa':'feeAmt','cfg-g':'grace',
+    'cfg-mp':'maxPause','cfg-tp':'totalPause','cfg-cf':'cancelFee',
+    'cfg-mf':'maintFee','cfg-ur':'usageRate','cfg-bon':'bonus','cfg-pen':'penalty'
+  };
+  Object.entries(map).forEach(([elId,key])=>{
+    const el=document.getElementById(elId);
+    if(el&&cfg[key]!==undefined)el.value=cfg[key];
+  });
+})();
+render();
+setInterval(render,30000);
+</script>
+</body>
+</html>
